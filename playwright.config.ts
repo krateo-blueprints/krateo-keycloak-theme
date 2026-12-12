@@ -14,7 +14,8 @@ export default defineConfig({
     use: {
         // The portal's popup is 520x680; every page is also drawn at 1280x800 (e2e/helpers.ts).
         viewport: { width: 1280, height: 800 },
-        trace: "retain-on-failure"
+        trace: "retain-on-failure",
+        screenshot: "only-on-failure"
     },
     projects: [{ name: "chromium", use: { browserName: "chromium" } }]
 });

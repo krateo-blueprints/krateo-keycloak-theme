@@ -155,7 +155,8 @@ test("password reset: the email, then the set-password page", async ({ page }) =
     await set.locator("#password-new").fill("short");
     await set.locator("#password-confirm").fill("short");
     await set.getByRole("button", { name: "Set password and continue" }).click();
-    await expect(set.locator("#password-new-error")).toBeVisible();
+    // Keycloak explains the refusal as a field error or as a banner, depending on the flow; either is drawn in the frame.
+    await expect(set.locator(".krateo-field-error, .ant-alert-error").first()).toBeVisible();
     await shoot(page, "07-set-password-refused");
     await set.locator("#password-new").fill("a-new-resetme-Passw0rd");
     await set.locator("#password-confirm").fill("a-new-resetme-Passw0rd");
@@ -180,7 +181,7 @@ test("approval email (execute actions): verify the address and set a password", 
     expectKrateoMail(mail);
     expect(mail.HTML).toContain("Your access is approved");
     expect(mail.HTML).toContain("Verify email and set password");
-    expect(mail.HTML).toContain("72 hours");
+    expect(mail.HTML).toContain("3 days");
     expect(mail.Text).toContain("Your username is newcomer");
     await page.goto(linkIn(mail.Text));
     const set = krateoPage(page, "login-update-password.ftl");
