@@ -55,6 +55,13 @@ jobs:
         run: npm run check:tokens
       - name: Generate from the pinned tokens
         run: npm run gen
+      # Maven Central rate-limits shared runners (a 429 failed a build): keep Keycloakify's local repository between runs.
+      - name: Cache Keycloakify's Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/keycloakify/.m2
+          key: keycloakify-m2-${{ hashFiles('package-lock.json') }}
+          restore-keys: keycloakify-m2-
       - name: Build the theme jar (Keycloakify, Maven)
         run: npm run build:theme
       - name: The jar the Dockerfile copies exists
