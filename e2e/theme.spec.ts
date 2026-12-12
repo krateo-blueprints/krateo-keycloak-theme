@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 import { totp } from "./totp";
@@ -20,7 +21,14 @@ import {
 test.describe.configure({ mode: "serial" });
 test.skip(EXPECT_INSTALLATION !== "", "the second pass runs only installation.spec.ts");
 
-const OTP_SECRET = "e2e-otp-secret-0123456789";
+// The TOTP key of otpuser is the one the realm import carries, so the test and the realm cannot disagree.
+const OTP_KEY: string = (() => {
+    const realm = JSON.parse(readFileSync("e2e/realm.json", "utf8")) as {
+        users: { username: string; credentials?: { type: string; secretData?: string }[] }[];
+    };
+    const credential = realm.users.find(u => u.username === "otpuser")?.credentials?.find(c => c.type === "otp");
+    return (JSON.parse(credential!.secretData!) as { value: string }).value;
+})();
 
 // The headers the portal's step-up popup and Keycloak's own protections depend on.
 function expectHeaders(headers: Record<string, string>, where: string): void {
@@ -39,15 +47,17 @@ test("the image starts optimized, with health and metrics on the management port
     expect(metrics.status).toBe(200);
 });
 
-test("login page over HTTP: the Krateo shell, its bundle, and the headers", async ({ request }) => {
+test("login page over HTTP: the Krateo shell, its bundle, and the headers", async ({ request }, testInfo) => {
     const response = await request.get(authUrl());
     expect(response.status()).toBe(200);
     expectHeaders(response.headers(), "login page");
     const html = await response.text();
+    await testInfo.attach("login-page.html", { body: html, contentType: "text/plain" });
     // The page body is drawn by the theme's React bundle, so over HTTP what is checkable is that Keycloak
     // served the shell of THIS theme and that the bundle resolves; the rendered markup is asserted in the browser below.
-    expect(html).toMatch(/"themeName"\s*:\s*"krateo"/);
-    expect(html).toMatch(/"pageId"\s*:\s*"login\.ftl"/);
+    expect(html).toContain("const kcContext = {");
+    expect(html).toMatch(/themeName[^\n]*krateo/);
+    expect(html).toMatch(/pageId[^\n]*login\.ftl/);
     const asset = /(?:src|href)="([^"]*\/login\/krateo\/[^"]+\.js)"/.exec(html);
     expect(asset, "a script of the krateo login theme in the page").not.toBeNull();
     const script = await request.get(new URL(asset![1]!, KC).toString());
@@ -106,7 +116,7 @@ test("one-time code: the page renders in the frame, the code is accepted", async
     await expect(card.getByRole("heading", { name: "Additional verification required" })).toBeVisible();
     await expect(card.locator("#otp")).toBeVisible();
     await shoot(page, "04-otp");
-    await card.locator("#otp").fill(totp(OTP_SECRET));
+    await card.locator("#otp").fill(totp(OTP_KEY));
     await card.locator("#kc-login").click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
     expect(new URL(page.url()).searchParams.get("code")).toBeTruthy();

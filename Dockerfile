@@ -31,4 +31,7 @@ LABEL org.opencontainers.image.title="krateo-keycloak" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${THEME_VERSION}"
 
+# The base image runs as this user already; said here so the image does not read as root.
+USER 1000
+
 ENTRYPOINT ["/opt/keycloak/bin/kc.sh"]
