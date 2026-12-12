@@ -18,11 +18,15 @@ test("a missing key is named in the error", () => {
     const json = JSON.parse(readFileSync(fixture, "utf8"));
     delete json.colorDark.primary;
     delete json.antd.light.components.Button;
+    delete json.semantic.dark["color-text-link-hover"];
+    delete json.layout;
     const result = tokensSchema.safeParse(json);
     assert.equal(result.success, false);
     const paths = result.success ? [] : result.error.issues.map(i => i.path.join("."));
     assert.ok(paths.includes("colorDark.primary"), paths.join(", "));
     assert.ok(paths.includes("antd.light.components.Button"), paths.join(", "));
+    assert.ok(paths.includes("semantic.dark.color-text-link-hover"), paths.join(", "));
+    assert.ok(paths.includes("layout"), paths.join(", "));
 });
 
 test("a wrong schema version is refused", () => {
@@ -37,9 +41,9 @@ test("css: light in :root, dark under prefers-color-scheme, mode-independent val
     assert.ok(light && dark);
     assert.match(light, new RegExp(`--primary-color: ${tokens.color.primary};`));
     assert.match(dark, new RegExp(`--primary-color: ${tokens.colorDark.primary};`));
-    // links are the portal's antd colorLink, per mode
-    assert.match(light, new RegExp(`--link-color: ${tokens.antd.light.token.colorLink};`));
-    assert.match(dark, new RegExp(`--link-color: ${tokens.antd.dark.token.colorLink};`));
+    // links are the portal's semantic link colours, per mode
+    assert.match(light, new RegExp(`--link-color: ${tokens.semantic.light["color-text-link"]};`));
+    assert.match(dark, new RegExp(`--link-hover-color: ${tokens.semantic.dark["color-text-link-hover"]};`));
     assert.match(light, /--header-h: 64px;/);
     assert.doesNotMatch(dark, /--header-h/);
     assert.match(light, /--elevation-sm: /);
@@ -54,7 +58,7 @@ test("email holes are filled from the light tokens and the antd tokens", () => {
     );
     assert.equal(
         out,
-        `a ${tokens.color.primary} b ${tokens.antd.light.token.colorLink} c ${tokens.radius.xl} d ${tokens.typography.weight.bold} e 64`
+        `a ${tokens.color.primary} b ${tokens.semantic.light["color-text-link"]} c ${tokens.radius.xl} d ${tokens.typography.weight.bold} e 64`
     );
 });
 

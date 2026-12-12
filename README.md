@@ -42,7 +42,7 @@ The bundle starts at [docs/index.md](docs/index.md).
 
 ```console
 $ npm ci
-$ npm run gen:fixture   # generate from the test fixture (the real tokens need docs/tokens.md's sync)
+$ npm run gen           # generate from the pinned tokens (docs/tokens.md)
 $ npm run dev           # then open /?page=login.ftl
 $ npm test && npm run lint && npm run typecheck
 ```

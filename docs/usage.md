@@ -28,14 +28,13 @@ platform's parent realm is declared.
 
 ```console
 $ npm ci
-$ npm run gen:fixture
+$ npm run gen
 $ npm run dev
 ```
 
 Open `/?page=login-otp.ftl` (any Keycloak page id), with `&overrides=<url-encoded JSON>` to change the mock
-context. `gen:fixture` builds from the test fixture in `test/fixtures`: sentinel values in a green family, not
-the portal's. To see the real tokens, run `hack/sync-tokens.sh` once the frontend publishes them and then
-`npm run gen`.
+context. `npm run gen` builds from the pinned tokens (`tokens/`, `hack/sync-tokens.sh` to move the pin); `npm run gen:fixture`
+builds from the test fixture instead (sentinel values in a green family, not the portal's), which the unit tests use.
 
 ## What CI checks
 

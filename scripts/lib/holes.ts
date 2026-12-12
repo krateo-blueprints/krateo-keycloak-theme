@@ -14,7 +14,7 @@ export function fillHoles(template: string, tokens: Tokens, origin: string): str
         radius: tokens.radius,
         typography: tokens.typography,
         text: tokens.text,
-        layout: { headerHeight: tokens.antd.light.components.Layout.headerHeight }
+        layout: { headerHeight: tokens.layout.headerHeight }
     };
     return template.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_hole, path: string) => {
         let value: unknown = scope;

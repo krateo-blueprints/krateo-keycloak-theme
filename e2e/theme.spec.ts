@@ -3,7 +3,20 @@ import { expect, test } from "@playwright/test";
 
 import { totp } from "./totp";
 import { CALLBACK, KC, KC_MANAGEMENT, REALM } from "./env";
-import { adminToken, authUrl, expectKrateoMail, krateoPage, linkIn, mailTo, photographed, settled, shoot, signIn, userId } from "./helpers";
+import {
+    adminToken,
+    authUrl,
+    expectKrateoMail,
+    krateoPage,
+    linkIn,
+    mailTo,
+    photographed,
+    settled,
+    shoot,
+    shootMail,
+    signIn,
+    userId
+} from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -143,6 +156,7 @@ test("password reset: the email, then the set-password page", async ({ page }) =
     expect(mail.HTML).toContain("Reset your password");
     expect(mail.HTML).toContain("Choose a new password");
     expect(mail.Text).toContain("resetme");
+    await shootMail(page, "06b-reset", mail);
 
     await page.goto(linkIn(mail.Text));
     const set = krateoPage(page, "login-update-password.ftl");
@@ -182,6 +196,7 @@ test("approval email (execute actions): verify the address and set a password", 
     expect(mail.HTML).toContain("Verify email and set password");
     expect(mail.HTML).toContain("3 days");
     expect(mail.Text).toContain("Your username is newcomer");
+    await shootMail(page, "08a-actions", mail);
     await page.goto(linkIn(mail.Text));
     // Keycloak first says which actions the link asks for (its information page), then runs them in turn.
     const info = krateoPage(page, "info.ftl");
@@ -223,6 +238,7 @@ test("email verification: the page, the email, and the info page the link ends o
     expectKrateoMail(mail);
     expect(mail.HTML).toContain("Confirm your access request");
     expect(mail.HTML).toContain("Confirm and choose a username");
+    await shootMail(page, "10a-verify", mail);
 
     // Opened where no sign-in is under way, Keycloak ends the link on its information page.
     const fresh = await browser.newContext();

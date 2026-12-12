@@ -18,31 +18,29 @@ export function toThemeConfig(mode: AntdMode): ThemeConfig {
 }
 
 /**
- * What the build needs from the tokens, per mode. The link colour is the portal's own antd `colorLink`.
- * The ink on a primary button is the Button's `colorTextLightSolid` override when the portal sets one (dark
- * mode does) and antd's own default otherwise, so it is read from the same ThemeConfig, never typed.
- *
- * Not available: a link HOVER colour. The frontend's file does not carry the portal's `--krateo-color-text-link-hover`
- * (antd derives its own link hover from `colorInfo`, which is not the portal's), so links here underline on hover
- * and keep their colour. docs/tokens.md asks for the key.
+ * What the build needs from the tokens, per mode. Links are the portal's semantic `color-text-link` and
+ * `color-text-link-hover`. The ink on a primary button is the Button's `colorTextLightSolid` override when the portal
+ * sets one (dark mode does) and antd's own default otherwise, so it is read from the same ThemeConfig, never typed.
  */
 export type ModeView = {
     palette: Record<string, string>;
     elevation: Record<string, string>;
-    derived: { primary: string; onPrimary: string; link: string };
+    derived: { primary: string; onPrimary: string; link: string; linkHover: string };
 };
 
 export function modeView(tokens: Tokens, mode: Mode): ModeView {
     const antdMode = tokens.antd[mode];
     const design = theme.getDesignToken(toThemeConfig(antdMode));
     const buttonInk = (antdMode.components.Button as Record<string, unknown>)["colorTextLightSolid"];
+    const semantic = tokens.semantic[mode];
     return {
         palette: (mode === "dark" ? tokens.colorDark : tokens.color) as Record<string, string>,
         elevation: (mode === "dark" ? tokens.elevationDark : tokens.elevation) as Record<string, string>,
         derived: {
             primary: antdMode.token.colorPrimary,
             onPrimary: typeof buttonInk === "string" ? buttonInk : design.colorTextLightSolid,
-            link: antdMode.token.colorLink
+            link: semantic["color-text-link"],
+            linkHover: semantic["color-text-link-hover"]
         }
     };
 }

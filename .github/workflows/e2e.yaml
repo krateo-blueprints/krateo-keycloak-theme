@@ -50,10 +50,11 @@ jobs:
           java-version: "17"
       - run: npm ci
 
-      # The e2e builds from the test fixture: it checks behaviour (pages, headers, emails, layout), not the
-      # brand's colours, so it does not wait for the pinned tokens. release.yaml builds from the pinned set.
-      - name: Generate from the test fixture
-        run: npm run gen:fixture
+      # The pinned, checksum-verified tokens: the e2e draws the real brand, and refuses to run without them.
+      - name: Check the pinned tokens
+        run: npm run check:tokens
+      - name: Generate from the pinned tokens
+        run: npm run gen
       - name: Build the theme jar (Keycloakify, Maven)
         run: npm run build:theme
       - name: The jar the Dockerfile copies exists

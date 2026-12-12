@@ -31,10 +31,9 @@ which is what a reviewer checks. The tokens file is the frontend's `design/token
 
 ## Status
 
-The first frontend tag carrying the file is 1.8.202, not out yet. Until it is, `tokens/` holds only `frontend-version`
-(`1.8.201`, a starting point to bump), the `tokens` job of `lint` is red for that reason alone, and `release.yaml`
-cannot publish. Everything else builds from `test/fixtures` (`npm run gen:fixture`): sentinel values in a green
-family, deliberately not the portal's palette.
+Pinned to frontend 1.8.202, the first tag carrying the file (`tokens.json` sha256 `43c0dca2…9b89`). Unit tests and
+the layout checks of `npm run gen:fixture` build from `test/fixtures`: sentinel values in a green family, deliberately
+not the portal's palette; the e2e and the release build from the pinned tokens.
 
 ## The shape (the frontend's `design/tokens/README.md`)
 
@@ -49,6 +48,8 @@ color / colorDark         the palette, same keys in both
   background panelbg line border text gray faint lightgray primary
   error errorSoft success successSoft warning warningSoft info
   menubgstart menubgend onmenubg           (the band is menubgstart -> menubgend, in both modes)
+semantic.light / .dark    { color-text-link, color-text-link-hover }  (the portal's KRATEO_SEMANTIC maps)
+layout                    { headerHeight }  px number; the band's height
 radius                    { md, xl }  px numbers
 elevation / elevationDark { sm }  box-shadow strings
 typography                { family, display, mono, weight: { bold, bolder } }
@@ -60,14 +61,9 @@ antd.light / antd.dark    the portal's ThemeConfig from getAntdTheme(mode):
 ```
 
 `antd.*.token` and `antd.*.components` go to antd's `ConfigProvider` unchanged, so the theme follows the portal's
-overrides when they change; only the algorithm names are interpreted. The band's 64px is `Layout.headerHeight`.
+overrides when they change; only the algorithm names are interpreted. The band's height is `layout.headerHeight`.
 
-### Not in the file: the link hover colour
-
-The portal's `--krateo-color-text-link-hover` (and `-action-primary-hover`) are semantic tokens that
-`krateo-tokens.json` does not carry. The link colour is `antd.*.token.colorLink`; links here keep it and underline on
-hover. If the frontend adds the semantic set (`color-text-link-hover` per mode), the theme can use it. antd's own
-derivation is not a substitute: it derives link hover from `colorInfo`, the portal's slate, not from the brand violet.
+Links are `semantic.<mode>["color-text-link"]`, hovering to `color-text-link-hover` (underlined), in both modes.
 
 ## What is generated from it
 

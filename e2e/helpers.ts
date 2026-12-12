@@ -58,6 +58,23 @@ export async function shoot(page: Page, name: string): Promise<void> {
     await page.setViewportSize(sizes[0]);
 }
 
+/** Draws a mail's HTML part as a mail client would show it (light only by design), at both sizes, light and dark. */
+export async function shootMail(page: Page, name: string, mail: Mail): Promise<void> {
+    mkdirSync("screenshots", { recursive: true });
+    const view = await page.context().newPage();
+    await view.setContent(mail.HTML, { waitUntil: "load" });
+    for (const scheme of schemes) {
+        await view.emulateMedia({ colorScheme: scheme });
+        for (const size of sizes) {
+            await view.setViewportSize(size);
+            const overflow = await view.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+            expect(overflow, `${name} mail at ${size.width}x${size.height} (${scheme}) scrolls sideways`).toBeLessThanOrEqual(0);
+            await view.screenshot({ path: `screenshots/${name}-mail-${size.width}x${size.height}-${scheme}.png`, fullPage: true });
+        }
+    }
+    await view.close();
+}
+
 // ---- admin API -----------------------------------------------------------------------------------
 
 export async function adminToken(): Promise<string> {

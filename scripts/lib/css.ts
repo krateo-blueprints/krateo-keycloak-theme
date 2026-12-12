@@ -11,6 +11,7 @@ function modeVars(tokens: Tokens, mode: Mode): string[] {
     for (const [k, v] of Object.entries(view.palette)) vars.push(`--${k}-color: ${String(v)};`);
     for (const [k, v] of Object.entries(view.elevation)) vars.push(`--elevation-${k}: ${String(v)};`);
     vars.push(`--link-color: ${view.derived.link};`);
+    vars.push(`--link-hover-color: ${view.derived.linkHover};`);
     return vars;
 }
 
@@ -22,7 +23,7 @@ function commonVars(tokens: Tokens): string[] {
     vars.push(`--font-family: ${tokens.typography.family};`);
     vars.push(`--font-display: ${tokens.typography.display};`);
     vars.push(`--font-mono: ${tokens.typography.mono};`);
-    vars.push(`--header-h: ${tokens.antd.light.components.Layout.headerHeight}px;`);
+    vars.push(`--header-h: ${tokens.layout.headerHeight}px;`);
     return vars;
 }
 
