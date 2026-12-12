@@ -2,3 +2,8 @@
 # e2e/realm.json since). A fixed test value for a throwaway realm in CI, not a credential. A fingerprint is the
 # right scope for a one-off finding in an immutable commit.
 d423199e0edb648f39ebe6702fbc299a6a049bf3:e2e/theme.spec.ts:generic-api-key:23
+
+# The Maven cache key of the e2e and release workflows (`key: keycloakify-m2-${{ hashFiles(...) }}`): a cache key
+# expression, not a credential. Commit-scoped for the same reason as above.
+14e319d1559998745637578c81f33fc576ccaf79:.github/workflows/release.yaml:generic-api-key:83
+14e319d1559998745637578c81f33fc576ccaf79:.github/workflows/e2e.yaml:generic-api-key:64
