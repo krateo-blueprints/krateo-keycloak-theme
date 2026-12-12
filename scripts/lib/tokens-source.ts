@@ -72,10 +72,6 @@ export function loadPinned(): TokensSource {
     if (problems.length > 0) throw new Error(`pinned tokens are not usable:\n${problems.map(p => `  ${p}`).join("\n")}`);
     const tokensFile = join(tokensDir, "tokens.json");
     const tokens = parseTokens(tokensFile);
-    const version = readFileSync(join(tokensDir, "frontend-version"), "utf8").trim();
-    if (tokens.frontendVersion !== version) {
-        throw new Error(`tokens/tokens.json is from frontend ${tokens.frontendVersion}, tokens/frontend-version pins ${version}`);
-    }
     return { tokensFile, logosDir: join(tokensDir, "logos"), pinned: true, tokens };
 }
 

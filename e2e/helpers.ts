@@ -10,7 +10,7 @@ export const authUrl = (extra = ""): string =>
 export async function settled(page: Page): Promise<void> {
     await Promise.race([
         page.waitForURL(url => url.toString().startsWith(CALLBACK)),
-        page.locator('[data-krateo-page="login-update-password.ftl"]').waitFor({ state: "detached" })
+        page.locator('[data-krateo-page]:not([data-krateo-page="login-update-password.ftl"])').first().waitFor()
     ]);
 }
 

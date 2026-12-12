@@ -1,14 +1,16 @@
 import type { Mode, Tokens } from "../../src/tokens/schema";
+import { modeView } from "./view";
 
 /**
- * CSS custom properties named as the portal's are (--background-color, --krateo-color-text-link,
- * --elevation-sm ...), so a rule here reads like the portal's own CSS modules.
+ * CSS custom properties named as the portal's are (--background-color, --line-color, --elevation-sm ...),
+ * so a rule here reads like the portal's own CSS modules.
  */
 function modeVars(tokens: Tokens, mode: Mode): string[] {
+    const view = modeView(tokens, mode);
     const vars: string[] = [];
-    for (const [k, v] of Object.entries(tokens.palette[mode])) vars.push(`--${k}-color: ${String(v)};`);
-    for (const [k, v] of Object.entries(tokens.semantic[mode])) vars.push(`--krateo-${k}: ${String(v)};`);
-    for (const [k, v] of Object.entries(tokens.elevation[mode])) vars.push(`--elevation-${k}: ${String(v)};`);
+    for (const [k, v] of Object.entries(view.palette)) vars.push(`--${k}-color: ${String(v)};`);
+    for (const [k, v] of Object.entries(view.elevation)) vars.push(`--elevation-${k}: ${String(v)};`);
+    vars.push(`--link-color: ${view.derived.link};`);
     return vars;
 }
 
@@ -20,7 +22,7 @@ function commonVars(tokens: Tokens): string[] {
     vars.push(`--font-family: ${tokens.typography.family};`);
     vars.push(`--font-display: ${tokens.typography.display};`);
     vars.push(`--font-mono: ${tokens.typography.mono};`);
-    vars.push(`--header-h: ${tokens.layout.headerHeight}px;`);
+    vars.push(`--header-h: ${tokens.antd.light.components.Layout.headerHeight}px;`);
     return vars;
 }
 

@@ -1,3 +1,4 @@
+import { Button } from "antd";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
 import type { PageProps } from "keycloakify/login/pages/PageProps";
 
@@ -25,13 +26,13 @@ export default function Info(props: PageProps<Extract<KcContext, { pageId: "info
             return null;
         }
         if (pageRedirectUri) {
-            return { href: pageRedirectUri, label: msg("backToApplication") };
+            return { href: pageRedirectUri, label: msg("krateoInfoContinue") };
         }
         if (actionUri) {
             return { href: actionUri, label: msg("proceedWithAction") };
         }
         if (client.baseUrl) {
-            return { href: client.baseUrl, label: msg("backToApplication") };
+            return { href: client.baseUrl, label: msg("krateoInfoContinue") };
         }
         return null;
     })();
@@ -47,12 +48,11 @@ export default function Info(props: PageProps<Extract<KcContext, { pageId: "info
         >
             <div id="kc-info-message">
                 <p className="krateo-text" dangerouslySetInnerHTML={{ __html: kcSanitize(body) }} />
+                {/* The way on is the page's primary action, drawn like Sign in: full width, antd's primary button. */}
                 {onward !== null && (
-                    <p className="krateo-small">
-                        <a className="krateo-link" href={onward.href}>
-                            {onward.label}
-                        </a>
-                    </p>
+                    <Button type="primary" block href={onward.href} id="kc-info-continue" data-krateo="info-continue">
+                        {onward.label}
+                    </Button>
                 )}
             </div>
         </Template>

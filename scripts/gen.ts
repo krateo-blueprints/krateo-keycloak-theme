@@ -70,4 +70,4 @@ mkdirSync(dirname(logoPng), { recursive: true });
 writeFileSync(logoPng, png);
 
 if (!existsSync(join(emailOut, "theme.properties"))) throw new Error("email/theme.properties is missing");
-console.log(`generated from frontend ${tokens.frontendVersion} (${source.pinned ? "pinned" : "UNPINNED"})`);
+console.log(`generated from ${source.tokensFile} (${source.pinned ? "pinned" : "UNPINNED"})`);

@@ -175,14 +175,13 @@ body {
 }
 
 .krateo-link {
-    color: var(--krateo-color-text-link);
+    color: var(--link-color);
     font-size: var(--krateo-text-body-sm);
     line-height: 20px;
     text-decoration: none;
 }
 
 .krateo-link:hover {
-    color: var(--krateo-color-text-link-hover);
     text-decoration: underline;
 }
 

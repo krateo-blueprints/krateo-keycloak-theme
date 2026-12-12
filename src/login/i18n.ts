@@ -12,6 +12,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             doLogout: "Log out",
             doForgotPassword: "Forgot password?",
             passwordNew: "New password",
+            proceedWithAction: "Continue",
+            krateoInfoContinue: "Continue to sign in",
             krateoToProduct: "to Krateo PlatformOps",
             krateoOtpStep: "Step 2 of 2",
             krateoOtpTitle: "Additional verification required",

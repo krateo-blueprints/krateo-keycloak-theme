@@ -5,9 +5,9 @@ import type { AntdMode } from "../../tokens/schema";
 import { tokens } from "../../tokens";
 
 const algorithms = {
-    default: antdTheme.defaultAlgorithm,
-    dark: antdTheme.darkAlgorithm,
-    compact: antdTheme.compactAlgorithm
+    defaultAlgorithm: antdTheme.defaultAlgorithm,
+    darkAlgorithm: antdTheme.darkAlgorithm,
+    compactAlgorithm: antdTheme.compactAlgorithm
 } as const;
 
 /**

@@ -189,7 +189,8 @@ test("approval email (execute actions): verify the address and set a password", 
     await expect(info).toBeVisible();
     await expect(info).toContainText("Verify Email");
     await shoot(page, "08-actions-info");
-    await info.getByRole("link", { name: /proceed/i }).click();
+    await expect(info.locator('[data-krateo="info-continue"]')).toHaveText("Continue");
+    await info.getByRole("link", { name: "Continue" }).click();
     const set = krateoPage(page, "login-update-password.ftl");
     await expect(set).toBeVisible();
     await shoot(page, "09-set-password");
@@ -197,6 +198,20 @@ test("approval email (execute actions): verify the address and set a password", 
     await set.locator("#password-confirm").fill("newcomer-e2e-Passw0rd");
     await set.getByRole("button", { name: "Set password and continue" }).click();
     await settled(page);
+
+    // Keycloak ends the link either by sending the browser to the portal or on its "account updated" page with
+    // the way back to the portal; the second is drawn with a primary "Continue to sign in" button.
+    if (!page.url().startsWith(CALLBACK)) {
+        const updated = krateoPage(page, "info.ftl");
+        await expect(updated).toBeVisible();
+        const proceed = updated.locator('[data-krateo="info-continue"]');
+        await expect(proceed).toHaveText("Continue to sign in");
+        await expect(proceed).toHaveAttribute("href", /^http:\/\/localhost:3000\//);
+        expect(await proceed.evaluate(el => el.classList.contains("ant-btn-primary"))).toBe(true);
+        expect(await proceed.evaluate(el => el.getBoundingClientRect().height)).toBe(32);
+        await shoot(page, "09b-account-updated");
+    }
+    console.log(`after setting the password: ${page.url().startsWith(CALLBACK) ? "redirected to the portal" : "info.ftl with the way back"}`);
 });
 
 test("email verification: the page, the email, and the info page the link ends on", async ({ page, browser }) => {

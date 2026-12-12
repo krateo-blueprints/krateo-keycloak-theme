@@ -7,8 +7,8 @@
 #                                  and commit the diff: the sums are what a reviewer checks)
 #
 # Sources, for the version V in tokens/frontend-version (the frontend's tags are plain X.Y.Z):
-#   tokens.json    $TOKENS_URL, default https://github.com/krateo-platformops/frontend/releases/download/V/tokens.json
-#                  (the generated tokens file the frontend publishes with each release; docs/tokens.md)
+#   tokens.json    https://raw.githubusercontent.com/krateo-platformops/frontend/V/design/tokens/krateo-tokens.json
+#                  (generated from ui/src/theme/tokens.ts and committed there; the first tag carrying it is 1.8.202)
 #   logo_big.svg   https://raw.githubusercontent.com/krateo-platformops/frontend/V/ui/src/assets/images/logo_big.svg
 #   logo_glyph.svg https://raw.githubusercontent.com/krateo-platformops/frontend/V/ui/src/assets/images/logo_glyph.svg
 #   favicon.svg    https://raw.githubusercontent.com/krateo-platformops/frontend/V/ui/public/favicon.svg
@@ -22,8 +22,8 @@ version="$(tr -d '[:space:]' < tokens/frontend-version)"
 [ -n "$version" ] || { echo "tokens/frontend-version is empty" >&2; exit 1; }
 
 repo="krateo-platformops/frontend"
-tokens_url="${TOKENS_URL:-https://github.com/${repo}/releases/download/${version}/tokens.json}"
 raw="https://raw.githubusercontent.com/${repo}/${version}"
+tokens_url="$raw/design/tokens/krateo-tokens.json"
 
 mkdir -p tokens/logos
 fetch() { # url dest

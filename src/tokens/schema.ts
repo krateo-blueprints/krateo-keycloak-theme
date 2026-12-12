@@ -1,10 +1,12 @@
 /**
- * The shape of tokens/tokens.json: the Krateo portal's design tokens, generated from the frontend's
- * ui/src/theme/tokens.ts and published with each frontend release (see docs/tokens.md).
+ * The shape of tokens/tokens.json: the Krateo portal's design tokens, the frontend's
+ * design/tokens/krateo-tokens.json (generated from ui/src/theme/tokens.ts, committed there, published at
+ * each release tag; see docs/tokens.md).
  *
- * Every key this theme reads is listed here, and only those: the file may carry more (the portal's
- * chart palettes, the sidebar), and a key the theme does not use is not checked. A key the theme
- * reads that the file lacks fails `npm run check:tokens`, in CI, before any page is built.
+ * Every key this theme reads is listed here, and only those: the file carries more (chart palettes, the
+ * sidebar, the navigation band), and a key the theme does not use is not checked. A key the theme reads
+ * that the file lacks, or a schemaVersion other than 1, fails `npm run check:tokens` in CI before any
+ * page is built. Per the frontend's policy, schemaVersion moves only for a rename, a removal or a type change.
  */
 import { z } from "zod";
 
@@ -33,35 +35,21 @@ export const paletteKeys = [
     "onmenubg"
 ] as const;
 
-/** The portal's KRATEO_SEMANTIC_LIGHT / _DARK keys this theme reads. */
-export const semanticKeys = [
-    "color-action-primary",
-    "color-action-primary-hover",
-    "color-action-primary-active",
-    "color-action-on-primary",
-    "color-border-focus",
-    "color-border-strong",
-    "color-text-link",
-    "color-text-link-hover",
-    "color-text-secondary",
-    "color-text-muted"
-] as const;
-
-export const elevationKeys = ["sm"] as const;
-
 export const textKeys = ["h3", "body", "body-sm", "caption", "label-sm"] as const;
 
 const record = <K extends readonly string[]>(keys: K) =>
     z.object(Object.fromEntries(keys.map(k => [k, cssValue])) as Record<K[number], z.ZodString>).loose();
 
+/** antd's algorithms, by the names the frontend writes them under (`theme.<name>`). */
+export const algorithmNames = ["defaultAlgorithm", "darkAlgorithm", "compactAlgorithm"] as const;
+
 /**
- * The portal's antd ThemeConfig for one mode. `algorithm` is the portal's list of antd algorithm
- * names (a JSON file cannot hold functions); the theme maps each name to antd's own function.
- * `token` and `components` are handed to the ConfigProvider unchanged, which is what makes focus
- * rings, hover steps and control sizes derive exactly as in the portal.
+ * The portal's antd ThemeConfig for one mode (`getAntdTheme(mode)`). `token` and `components` go to the
+ * ConfigProvider unchanged, which is what makes focus rings, hover steps and control sizes derive exactly
+ * as in the portal; only `algorithm` (names, because a JSON file cannot hold functions) is interpreted.
  */
 export const antdModeSchema = z.object({
-    algorithm: z.array(z.enum(["default", "dark", "compact"])).min(1),
+    algorithm: z.array(z.enum(algorithmNames)).min(1),
     token: z
         .object({
             colorPrimary: cssValue,
@@ -75,19 +63,19 @@ export const antdModeSchema = z.object({
     components: z
         .object({
             Button: z.object({ controlHeight: z.number(), fontWeight: z.number() }).loose(),
-            Input: z.object({ controlHeight: z.number(), borderRadius: z.number() }).loose()
+            Input: z.object({ controlHeight: z.number(), borderRadius: z.number() }).loose(),
+            Layout: z.object({ headerHeight: z.number() }).loose()
         })
         .loose()
 });
 
 export const tokensSchema = z.object({
-    schema: z.literal(1),
-    frontendVersion: z.string().min(1),
-    palette: z.object({ light: record(paletteKeys), dark: record(paletteKeys) }),
-    semantic: z.object({ light: record(semanticKeys), dark: record(semanticKeys) }),
-    elevation: z.object({ light: record(elevationKeys), dark: record(elevationKeys) }),
+    schemaVersion: z.literal(1),
+    color: record(paletteKeys),
+    colorDark: record(paletteKeys),
     radius: z.object({ md: z.number(), xl: z.number() }).loose(),
-    layout: z.object({ headerHeight: z.number() }).loose(),
+    elevation: z.object({ sm: cssValue }).loose(),
+    elevationDark: z.object({ sm: cssValue }).loose(),
     typography: z
         .object({
             family: cssValue,

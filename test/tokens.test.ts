@@ -16,18 +16,18 @@ test("the fixture has every key the theme reads", () => {
 
 test("a missing key is named in the error", () => {
     const json = JSON.parse(readFileSync(fixture, "utf8"));
-    delete json.palette.dark.primary;
+    delete json.colorDark.primary;
     delete json.antd.light.components.Button;
     const result = tokensSchema.safeParse(json);
     assert.equal(result.success, false);
     const paths = result.success ? [] : result.error.issues.map(i => i.path.join("."));
-    assert.ok(paths.includes("palette.dark.primary"), paths.join(", "));
+    assert.ok(paths.includes("colorDark.primary"), paths.join(", "));
     assert.ok(paths.includes("antd.light.components.Button"), paths.join(", "));
 });
 
 test("a wrong schema version is refused", () => {
     const json = JSON.parse(readFileSync(fixture, "utf8"));
-    json.schema = 2;
+    json.schemaVersion = 2;
     assert.equal(tokensSchema.safeParse(json).success, false);
 });
 
@@ -35,19 +35,26 @@ test("css: light in :root, dark under prefers-color-scheme, mode-independent val
     const css = renderCss(tokens);
     const [light, dark] = css.split("@media (prefers-color-scheme: dark)");
     assert.ok(light && dark);
-    assert.match(light, new RegExp(`--primary-color: ${tokens.palette.light.primary};`));
-    assert.match(dark, new RegExp(`--primary-color: ${tokens.palette.dark.primary};`));
+    assert.match(light, new RegExp(`--primary-color: ${tokens.color.primary};`));
+    assert.match(dark, new RegExp(`--primary-color: ${tokens.colorDark.primary};`));
+    // links are the portal's antd colorLink, per mode
+    assert.match(light, new RegExp(`--link-color: ${tokens.antd.light.token.colorLink};`));
+    assert.match(dark, new RegExp(`--link-color: ${tokens.antd.dark.token.colorLink};`));
     assert.match(light, /--header-h: 64px;/);
     assert.doesNotMatch(dark, /--header-h/);
     assert.match(light, /--elevation-sm: /);
     assert.match(light, /color-scheme: light dark;/);
 });
 
-test("email holes are filled from the light tokens", () => {
-    const out = fillHoles("a {{palette.primary}} b {{ semantic.color-text-link }} c {{radius.xl}} d {{typography.weight.bold}}", tokens, "t");
+test("email holes are filled from the light tokens and the antd tokens", () => {
+    const out = fillHoles(
+        "a {{palette.primary}} b {{ derived.link }} c {{radius.xl}} d {{typography.weight.bold}} e {{layout.headerHeight}}",
+        tokens,
+        "t"
+    );
     assert.equal(
         out,
-        `a ${tokens.palette.light.primary} b ${tokens.semantic.light["color-text-link"]} c ${tokens.radius.xl} d ${tokens.typography.weight.bold}`
+        `a ${tokens.color.primary} b ${tokens.antd.light.token.colorLink} c ${tokens.radius.xl} d ${tokens.typography.weight.bold} e 64`
     );
 });
 

@@ -17,7 +17,7 @@
 </#macro>
 
 <#macro button href label>
-<a href="${href}" data-krateo-email="button" style="display: inline-block; padding: 6px 20px; border-radius: {{radius.md}}px; background: {{palette.primary}}; color: {{semantic.color-action-on-primary}}; text-decoration: none; font-size: 14px; line-height: 20px; font-weight: {{typography.weight.bold}};">${label}</a>
+<a href="${href}" data-krateo-email="button" style="display: inline-block; padding: 6px 20px; border-radius: {{radius.md}}px; background: {{palette.primary}}; color: {{derived.onPrimary}}; text-decoration: none; font-size: 14px; line-height: 20px; font-weight: {{typography.weight.bold}};">${label}</a>
 </#macro>
 
 <#macro note>
