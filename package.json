@@ -1,0 +1,51 @@
+{
+    "name": "krateo-keycloak-theme",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Keycloak login and email theme `krateo`, styled as the Krateo portal's sign-in",
+    "license": "Apache-2.0",
+    "type": "module",
+    "engines": {
+        "node": ">=22"
+    },
+    "dependencies": {
+        "@ant-design/cssinjs": "^2.2.0",
+        "@fontsource/inter": "^5.3.1",
+        "@fontsource/jetbrains-mono": "^5.3.1",
+        "@fontsource/syne": "^5.3.1",
+        "antd": "^6.7.3",
+        "keycloakify": "^11.16.4",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "tsx": "^4.23.15",
+        "zod": "^4.6.7"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.39.5",
+        "@playwright/test": "^1.66.0",
+        "@resvg/resvg-js": "^2.6.2",
+        "@types/node": "^26.6.12",
+        "@types/react": "^19.3.3",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^5.2.0",
+        "eslint": "^9.39.5",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "globals": "^17.15.0",
+        "prettier": "^3.10.2",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.75.0",
+        "vite": "^7.3.8"
+    },
+    "scripts": {
+        "gen": "tsx scripts/gen.ts",
+        "gen:fixture": "tsx scripts/gen.ts --tokens test/fixtures/tokens.json --logos test/fixtures/logos",
+        "check:tokens": "tsx scripts/check-tokens.ts",
+        "typecheck": "tsc",
+        "lint": "eslint . && prettier --check .",
+        "format": "prettier --write .",
+        "test": "node --import tsx --test \"test/**/*.test.ts\"",
+        "build": "tsc && vite build",
+        "build:theme": "npm run build && keycloakify build",
+        "e2e": "playwright test"
+    }
+}

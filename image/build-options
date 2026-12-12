@@ -1,0 +1,12 @@
+# Keycloak build-time options of the krateo-keycloak image: one `name=value` per line, passed to
+# `kc.sh build` as --name=value, and asserted against `kc.sh show-config` in CI (docs/image.md).
+# Every option here is one the Keycloak Operator cannot pass to a custom image at runtime: it
+# ignores build-time options set through the Keycloak CR when `spec.image` is set.
+#
+# The operator's own custom-image guide: "When using the optimized custom image, health-enabled and
+# metrics-enabled options need to be explicitly set in the Containerfile." Its probes are served by
+# the management interface (health-enabled).
+health-enabled=true
+metrics-enabled=true
+# krateo-keycloak-blueprint helm/keycloak/values.yaml: db.vendor: postgres
+db=postgres

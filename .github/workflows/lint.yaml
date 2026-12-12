@@ -1,0 +1,60 @@
+name: lint
+
+# Lints, type-checks and unit-tests the theme, and checks the pinned design tokens, on pull requests and on
+# every commit that reaches main, so release.yaml can refuse a tag on a commit that never passed.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # krateo-blueprints/charts PUBLISHING.md rule 9: every reusable workflow this repository calls is pinned by
+  # commit SHA with a version comment. The shared check refuses any that is not.
+  pinned-uses:
+    permissions:
+      contents: read
+    uses: krateo-blueprints/charts/.github/workflows/pinned-uses.yaml@70095ab05f1c5dc6c8dd39d0b1fdbbc7382a841c # 1.4.3
+
+  lint-docs:
+    uses: krateo-platformops/.github/.github/workflows/lint-docs.yaml@e1d3e99215e80ae56eca4a67e9e061b2c73168b8 # 1.0.0
+
+  # The pinned design tokens and logos exist, match tokens/SHA256SUMS, and carry every key the theme reads
+  # (docs/tokens.md). Red until the frontend publishes its tokens file and hack/sync-tokens.sh has run.
+  tokens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run check:tokens
+
+  # Gating, and the check-run release consumers look for.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # The generated sources (src/generated, src/email) come from tokens; the checks run on the test
+      # fixture, so they do not wait for the real tokens. The `tokens` job above gates those.
+      - name: Generate from the test fixture
+        run: npm run gen:fixture
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint (eslint + prettier)
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Shell scripts parse
+        run: for f in hack/*.sh e2e/*.sh; do bash -n "$f"; done

@@ -1,0 +1,273 @@
+/*
+ * The portal's sign-in card (frontend ui/src/pages/Login/Login.module.css and
+ * components/BrandFrame/BrandFrame.module.css), as plain CSS over the generated custom properties
+ * (src/generated/tokens.css). No colour, size or face is written here: each is a token. Controls,
+ * focus rings and the primary button are antd's, themed by the portal's own antd overrides.
+ */
+html,
+body {
+    margin: 0;
+    background: var(--background-color);
+}
+
+body {
+    font-family: var(--font-family);
+    color: var(--text-color);
+}
+
+.krateo-page {
+    align-items: center;
+    background-color: var(--background-color);
+    box-sizing: border-box;
+    color: var(--text-color);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: var(--header-h) 16px;
+    width: 100%;
+}
+
+.krateo-card {
+    background-color: var(--panelbg-color);
+    border: 1px solid var(--line-color);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--elevation-sm);
+    box-sizing: border-box;
+    max-width: 400px;
+    overflow: hidden;
+    width: 100%;
+}
+
+.krateo-band {
+    align-items: center;
+    background-image: linear-gradient(90deg, var(--menubgstart-color), var(--menubgend-color));
+    box-sizing: border-box;
+    display: flex;
+    height: var(--header-h);
+    padding: 0 32px;
+}
+
+.krateo-band img {
+    display: block;
+    height: 24px;
+    max-width: 100%;
+    width: auto;
+}
+
+.krateo-body {
+    padding: 24px 32px 32px;
+}
+
+.krateo-title {
+    color: var(--text-color);
+    font-family: var(--font-display);
+    font-size: var(--krateo-text-h3);
+    font-variant-numeric: lining-nums;
+    font-weight: var(--font-weight-bolder);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    margin: 0 0 4px;
+}
+
+.krateo-to {
+    color: var(--gray-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+    margin: 0 0 24px;
+}
+
+.krateo-installation {
+    background-color: var(--lightgray-color);
+    border: 1px solid var(--line-color);
+    border-radius: var(--radius-md);
+    color: var(--text-color);
+    font-family: var(--font-mono);
+    font-size: var(--krateo-text-caption);
+    padding: 2px 6px;
+    white-space: nowrap;
+}
+
+/* The micro-label tier: mono, uppercase. */
+.krateo-eyebrow {
+    color: var(--gray-color);
+    font-family: var(--font-mono);
+    font-size: var(--krateo-text-label-sm);
+    letter-spacing: 0.06em;
+    line-height: 16px;
+    margin: 0 0 12px;
+    text-transform: uppercase;
+}
+
+.krateo-banner {
+    margin-bottom: 16px;
+}
+
+.krateo-text {
+    color: var(--text-color);
+    font-size: 14px;
+    line-height: 22px;
+    margin: 0 0 24px;
+}
+
+.krateo-text--secondary {
+    color: var(--gray-color);
+    margin-bottom: 20px;
+}
+
+.krateo-text strong {
+    font-weight: var(--font-weight-bold);
+}
+
+.krateo-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.krateo-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 24px;
+}
+
+.krateo-field > label {
+    color: var(--text-color);
+    font-size: 14px;
+    line-height: 22px;
+    padding-bottom: 8px;
+}
+
+.krateo-field--tight {
+    margin-bottom: 8px;
+}
+
+.krateo-field-error {
+    color: var(--error-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+    margin-top: 4px;
+}
+
+.krateo-hints {
+    color: var(--gray-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+    margin: 0 0 24px;
+    padding-left: 18px;
+}
+
+.krateo-row-end {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 24px;
+}
+
+.krateo-small {
+    color: var(--gray-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+    margin: 24px 0 0;
+    text-align: center;
+}
+
+.krateo-small--start {
+    margin-top: 16px;
+    text-align: start;
+}
+
+.krateo-link {
+    color: var(--krateo-color-text-link);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+    text-decoration: none;
+}
+
+.krateo-link:hover {
+    color: var(--krateo-color-text-link-hover);
+    text-decoration: underline;
+}
+
+.krateo-card input.krateo-otp {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    letter-spacing: 8px;
+    text-align: center;
+}
+
+.krateo-attempted {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    margin: 0 0 24px;
+}
+
+.krateo-attempted span {
+    color: var(--text-color);
+    font-size: 14px;
+}
+
+.krateo-social {
+    border-top: 1px solid var(--line-color);
+    margin-top: 24px;
+    padding-top: 16px;
+}
+
+.krateo-social h2 {
+    color: var(--gray-color);
+    font-family: var(--font-mono);
+    font-size: var(--krateo-text-label-sm);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.06em;
+    margin: 0 0 12px;
+    text-transform: uppercase;
+}
+
+.krateo-social ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.krateo-locales {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 16px 0 0;
+}
+
+.krateo-below {
+    margin: auto 0 0;
+    padding-top: 16px;
+}
+
+/* The step-up popup (520 x 680) and anything narrower: no 64px gap above the card. */
+@media (width <= 560px) {
+    .krateo-page {
+        padding-block: 24px;
+    }
+}
+
+/* Phone: the card goes full-bleed and its band becomes the top of the screen. */
+@media (width <= 480px) {
+    .krateo-page {
+        padding: 0;
+    }
+
+    .krateo-card {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        max-width: none;
+    }
+
+    .krateo-body {
+        padding: 24px;
+    }
+
+    .krateo-band {
+        padding: 0 24px;
+    }
+}
