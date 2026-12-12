@@ -202,7 +202,10 @@ test("approval email (execute actions): verify the address and set a password", 
     // Keycloak first says which actions the link asks for (its information page), then runs them in turn.
     const info = krateoPage(page, "info.ftl");
     await expect(info).toBeVisible();
-    await expect(info).toContainText("Verify Email");
+    // Keycloak's stock wording ("Perform the following action(s)  Verify Email, Update Password") is replaced in English
+    await expect(info.getByRole("heading", { name: "Finish setting up your account" })).toBeVisible();
+    await expect(info.locator("#kc-info-message p")).toHaveText("Next: verify your email and choose a password");
+    await expect(info).not.toContainText("Perform the following");
     await shoot(page, "08-actions-info");
     await expect(info.locator('[data-krateo="info-continue"]')).toHaveText("Continue");
     await info.getByRole("link", { name: "Continue" }).click();

@@ -4,6 +4,7 @@ import { theme as antd } from "antd";
 
 import { installationNameOf } from "../src/login/ui/installation";
 import { toThemeConfig } from "../src/login/ui/ThemeProvider";
+import { actionsSentence } from "../src/login/ui/actionsCopy";
 import { policyRules } from "../src/login/pages/LoginUpdatePassword";
 import { parseTokens } from "../scripts/lib/tokens-source";
 
@@ -36,4 +37,28 @@ test("password rules list what the realm policy sets and nothing else", () => {
         "krateoPasswordRulesDigits:1",
         "krateoPasswordRulesNotUsername"
     ]);
+});
+
+test("required actions read as plain English, joined with 'and'; other aliases keep Keycloak's label", () => {
+    const messages = {
+        msgStr: (key: string) =>
+            ({
+                krateoActionVerifyEmail: "verify your email",
+                krateoActionUpdatePassword: "choose a password",
+                krateoActionConfigureTotp: "set up your authenticator app",
+                krateoActionUpdateProfile: "complete your profile",
+                krateoActionsAnd: "and"
+            })[key] ?? key,
+        advancedMsgStr: (key: string) => `[${key}]`
+    } as never;
+    assert.equal(actionsSentence(["VERIFY_EMAIL"], messages), "verify your email");
+    assert.equal(actionsSentence(["VERIFY_EMAIL", "UPDATE_PASSWORD"], messages), "verify your email and choose a password");
+    assert.equal(
+        actionsSentence(["VERIFY_EMAIL", "UPDATE_PROFILE", "CONFIGURE_TOTP"], messages),
+        "verify your email, complete your profile and set up your authenticator app"
+    );
+    assert.equal(
+        actionsSentence(["TERMS_AND_CONDITIONS", "UPDATE_PASSWORD"], messages),
+        "[requiredAction.TERMS_AND_CONDITIONS] and choose a password"
+    );
 });

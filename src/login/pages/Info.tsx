@@ -4,6 +4,7 @@ import type { PageProps } from "keycloakify/login/pages/PageProps";
 
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
+import { actionsSentence } from "../ui/actionsCopy";
 
 /** info.ftl: a statement from Keycloak, with the way on (back to the application, or the next action). */
 export default function Info(props: PageProps<Extract<KcContext, { pageId: "info.ftl" }>, I18n>) {
@@ -11,7 +12,14 @@ export default function Info(props: PageProps<Extract<KcContext, { pageId: "info
     const { advancedMsgStr, msg } = i18n;
     const { messageHeader, message, requiredActions, skipLink, pageRedirectUri, actionUri, client } = kcContext;
 
+    // Keycloak's stock wording for "perform these actions" repeats its title in its body and has no colon; in English the
+    // page says what is next in plain words. Other languages keep Keycloak's own translations.
+    const friendly = requiredActions !== undefined && requiredActions.length > 0 && i18n.currentLanguage.languageTag === "en";
+
     const body = (() => {
+        if (friendly) {
+            return i18n.msgStr("krateoActionsNext", actionsSentence(requiredActions, i18n));
+        }
         let html = message.summary?.trim() ?? "";
         if (requiredActions) {
             html += " <b>";
@@ -44,7 +52,13 @@ export default function Info(props: PageProps<Extract<KcContext, { pageId: "info
             doUseDefaultCss={doUseDefaultCss}
             classes={classes}
             displayMessage={false}
-            headerNode={<span dangerouslySetInnerHTML={{ __html: kcSanitize(messageHeader ? advancedMsgStr(messageHeader) : message.summary) }} />}
+            headerNode={
+                friendly ? (
+                    msg("krateoActionsTitle")
+                ) : (
+                    <span dangerouslySetInnerHTML={{ __html: kcSanitize(messageHeader ? advancedMsgStr(messageHeader) : message.summary) }} />
+                )
+            }
         >
             <div id="kc-info-message">
                 <p className="krateo-text" dangerouslySetInnerHTML={{ __html: kcSanitize(body) }} />
