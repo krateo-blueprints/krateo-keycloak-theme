@@ -132,6 +132,9 @@ export function expectKrateoMail(mail: Mail): void {
     expect(mail.HTML).toContain("Krateo | PlatformOps");
     // every inline style closes where it should (a font stack's double quotes once broke the heading's)
     expect(mail.HTML).toMatch(/<h1 style="[^"]*font-family: [^"]*letter-spacing[^"]*">/);
+    // the brand's faces: Syne first for headings, Inter first for everything else
+    expect(mail.HTML).toMatch(/<h1 style="[^"]*font-family: Syne, Inter,/);
+    expect(mail.HTML).toMatch(/<body style="[^"]*font-family: Inter, Roboto, 'Helvetica Neue', Arial,/);
     expect(mail.Text.trim().length).toBeGreaterThan(0);
     const link = linkIn(mail.Text);
     expect(mail.HTML.replace(/&amp;/g, "&")).toContain(link);

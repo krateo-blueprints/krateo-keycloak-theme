@@ -51,14 +51,14 @@ test("required actions read as plain English, joined with 'and'; other aliases k
             })[key] ?? key,
         advancedMsgStr: (key: string) => `[${key}]`
     } as never;
-    assert.equal(actionsSentence(["VERIFY_EMAIL"], messages), "verify your email");
-    assert.equal(actionsSentence(["VERIFY_EMAIL", "UPDATE_PASSWORD"], messages), "verify your email and choose a password");
+    assert.equal(actionsSentence(["VERIFY_EMAIL"], messages), "Verify your email.");
+    assert.equal(actionsSentence(["VERIFY_EMAIL", "UPDATE_PASSWORD"], messages), "Verify your email and choose a password.");
     assert.equal(
         actionsSentence(["VERIFY_EMAIL", "UPDATE_PROFILE", "CONFIGURE_TOTP"], messages),
-        "verify your email, complete your profile and set up your authenticator app"
+        "Verify your email, complete your profile and set up your authenticator app."
     );
     assert.equal(
         actionsSentence(["TERMS_AND_CONDITIONS", "UPDATE_PASSWORD"], messages),
-        "[requiredAction.TERMS_AND_CONDITIONS] and choose a password"
+        "[requiredAction.TERMS_AND_CONDITIONS] and choose a password."
     );
 });

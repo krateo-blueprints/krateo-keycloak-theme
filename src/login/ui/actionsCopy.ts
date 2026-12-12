@@ -18,12 +18,13 @@ export function joinWithAnd(items: string[], and: string): string {
     return `${items.slice(0, -1).join(", ")} ${and} ${items[items.length - 1]}`;
 }
 
-/** The sentence after "Next: " for the actions a link asks for. */
+/** The sentence for the actions a link asks for: "Verify your email and choose a password." */
 export function actionsSentence(requiredActions: string[], { msgStr, advancedMsgStr }: Messages): string {
     const phrases = requiredActions.map(alias =>
         alias in friendlyActionKeys
             ? msgStr(friendlyActionKeys[alias as keyof typeof friendlyActionKeys] as never)
             : advancedMsgStr(`requiredAction.${alias}`)
     );
-    return joinWithAnd(phrases, msgStr("krateoActionsAnd" as never));
+    const sentence = joinWithAnd(phrases, msgStr("krateoActionsAnd" as never));
+    return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
 }

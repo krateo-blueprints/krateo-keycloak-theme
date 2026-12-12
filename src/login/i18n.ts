@@ -14,7 +14,6 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             passwordNew: "New password",
             proceedWithAction: "Continue",
             krateoActionsTitle: "Finish setting up your account",
-            krateoActionsNext: "Next: {0}",
             krateoActionsAnd: "and",
             krateoActionVerifyEmail: "verify your email",
             krateoActionUpdatePassword: "choose a password",

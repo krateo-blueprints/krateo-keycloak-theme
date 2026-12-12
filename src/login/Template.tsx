@@ -11,6 +11,8 @@ import { BrandBand, InstallationLine } from "./ui/Brand";
 import { installationNameOf } from "./ui/installation";
 import { PopupCancel } from "./ui/PopupCancel";
 
+const signInPages: ReadonlySet<string> = new Set(["login.ftl", "register.ftl", "login-reset-password.ftl"]);
+
 const alertTypes = { success: "success", warning: "warning", error: "error", info: "info" } as const;
 
 /**
@@ -57,6 +59,9 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
 
     // The one-time-code page is the portal's step-up popup as well: the approved design has no username row
     // and no "restart login" there, so it is left out of that page.
+    // "to Krateo PlatformOps" belongs to the sign-in type of page only.
+    const showProductLine = signInPages.has(kcContext.pageId);
+
     const showAttemptedUsername = auth !== undefined && auth.showUsername && !auth.showResetCredentials && kcContext.pageId !== "login-otp.ftl";
 
     return (
@@ -74,10 +79,10 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                         />
                     )}
                     {kcContext.pageId === "login-otp.ftl" && <p className="krateo-eyebrow">{msg("krateoOtpStep")}</p>}
-                    <h1 className="krateo-title" id="kc-page-title">
+                    <h1 className={showProductLine ? "krateo-title" : "krateo-title krateo-title--alone"} id="kc-page-title">
                         {headerNode}
                     </h1>
-                    <InstallationLine i18n={i18n} installationName={installationNameOf(realm)} />
+                    {showProductLine && <InstallationLine i18n={i18n} installationName={installationNameOf(realm)} />}
                     {displayRequiredFields && (
                         <p className="krateo-small krateo-small--start">
                             <span aria-hidden="true">* </span>

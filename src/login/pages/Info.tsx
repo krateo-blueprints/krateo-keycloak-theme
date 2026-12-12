@@ -18,7 +18,7 @@ export default function Info(props: PageProps<Extract<KcContext, { pageId: "info
 
     const body = (() => {
         if (friendly) {
-            return i18n.msgStr("krateoActionsNext", actionsSentence(requiredActions, i18n));
+            return actionsSentence(requiredActions, i18n);
         }
         let html = message.summary?.trim() ?? "";
         if (requiredActions) {

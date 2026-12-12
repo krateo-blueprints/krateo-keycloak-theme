@@ -101,6 +101,7 @@ test("signing in, then the logout confirmation", async ({ page }) => {
     await expect(card).toBeVisible();
     await expect(card.locator('[data-krateo="band"]')).toBeVisible();
     await expect(card.getByRole("heading", { name: "Log out" })).toBeVisible();
+    await expect(card.locator('[data-krateo="installation-line"]')).toHaveCount(0);
     await shoot(page, "03-logout");
     await page.locator("#kc-logout").click();
     await expect(page.locator("[data-krateo-page]").first()).toBeVisible();
@@ -112,6 +113,7 @@ test("one-time code: the page renders in the frame, the code is accepted", async
     await expect(card).toBeVisible();
     await expect(card.getByRole("heading", { name: "Additional verification required" })).toBeVisible();
     await expect(card.locator("#otp")).toBeVisible();
+    await expect(card.locator('[data-krateo="installation-line"]')).toHaveCount(0);
     await shoot(page, "04-otp");
     await card.locator("#otp").fill(totp(OTP_KEY));
     await card.locator("#kc-login").click();
@@ -204,8 +206,10 @@ test("approval email (execute actions): verify the address and set a password", 
     await expect(info).toBeVisible();
     // Keycloak's stock wording ("Perform the following action(s)  Verify Email, Update Password") is replaced in English
     await expect(info.getByRole("heading", { name: "Finish setting up your account" })).toBeVisible();
-    await expect(info.locator("#kc-info-message p")).toHaveText("Next: verify your email and choose a password");
+    await expect(info.locator("#kc-info-message p")).toHaveText("Verify your email and choose a password.");
     await expect(info).not.toContainText("Perform the following");
+    await expect(info).not.toContainText("Verify Email");
+    await expect(info.locator('[data-krateo="installation-line"]')).toHaveCount(0);
     await shoot(page, "08-actions-info");
     await expect(info.locator('[data-krateo="info-continue"]')).toHaveText("Continue");
     await info.getByRole("link", { name: "Continue" }).click();
