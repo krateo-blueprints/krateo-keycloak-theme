@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts the image under test the way the Keycloak Operator does (`--verbose start --optimized`, options as
 # KC_* variables), against the job's Postgres, on the host network so it reaches the Postgres and the mail
-# sink on localhost. Extra `docker run` arguments (e.g. -e KRATEO_INSTALLATION_NAME=x) go before the image.
+# sink on localhost. Extra `docker run` arguments go before the image.
 # Usage: e2e/start-keycloak.sh IMAGE [docker run args...]
 set -euo pipefail
 image="${1:?usage: start-keycloak.sh IMAGE [docker run args...]}"

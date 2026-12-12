@@ -80,15 +80,8 @@ jobs:
 
       - name: Install the browser
         run: npx playwright install --with-deps chromium
-      - name: e2e, installation name unset
+      - name: e2e
         run: npm run e2e
-
-      - name: Restart Keycloak with KRATEO_INSTALLATION_NAME set
-        run: e2e/start-keycloak.sh "$IMAGE" -e KRATEO_INSTALLATION_NAME=acme-e2e
-      - name: e2e, installation name set
-        env:
-          E2E_EXPECT_INSTALLATION: acme-e2e
-        run: npx playwright test e2e/installation.spec.ts
 
       - name: Keycloak log
         if: always()

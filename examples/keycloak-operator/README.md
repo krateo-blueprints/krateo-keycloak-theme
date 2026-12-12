@@ -1,7 +1,7 @@
 ---
 type: Example
 title: krateo-keycloak-theme — Keycloak operator example
-description: A Keycloak custom resource that runs the krateo-keycloak image and sets the installation name shown on the pages.
+description: A Keycloak custom resource that runs the krateo-keycloak image.
 resource: oci://ghcr.io/krateo-blueprints/krateo-keycloak
 tags: [example, operator]
 timestamp: 2026-12-12T00:00:00Z
@@ -15,8 +15,8 @@ timestamp: 2026-12-12T00:00:00Z
 - `spec.db.vendor: postgres` and the other `spec` fields shown are runtime options the operator passes as `KC_*`
   variables. The image already carries `db=postgres`, `health-enabled` and `metrics-enabled`
   ([docs/image.md](../../docs/image.md)).
-- `KRATEO_INSTALLATION_NAME` is set on the pod template (`spec.unsupported.podTemplate`, the operator's way to add
-  an environment variable). Leave it out and the name is left out of the pages and emails.
+- The installation name is not set here: it is the realm's display name (the realm chart's setting), shown when it differs
+  from the realm's name ([docs/configuration.md](../../docs/configuration.md)).
 - Do not set `http-relative-path` in `additionalOptions` with this image: it is a build-time option and is ignored
   ([docs/image.md](../../docs/image.md)).
 

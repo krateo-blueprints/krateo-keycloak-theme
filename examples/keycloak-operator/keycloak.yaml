@@ -21,11 +21,3 @@ spec:
     hostname: https://keycloak.example.com
   proxy:
     headers: xforwarded
-  unsupported:
-    podTemplate:
-      spec:
-        containers:
-          - name: keycloak
-            env:
-              - name: KRATEO_INSTALLATION_NAME
-                value: acme-prod

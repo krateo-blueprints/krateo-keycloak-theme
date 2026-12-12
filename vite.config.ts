@@ -20,10 +20,7 @@ export default defineConfig({
             keycloakVersionTargets: {
                 "22-to-25": false,
                 "all-other-versions": "krateo-keycloak-theme.jar"
-            },
-            // Per-install values the image cannot know at build time. Read at runtime by Keycloak as
-            // ${env.NAME}, and typed for the theme in src/kc.gen.tsx.
-            environmentVariables: [{ name: "KRATEO_INSTALLATION_NAME", default: "" }]
+            }
         })
     ]
 });

@@ -33,7 +33,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
     } = props;
 
     const { msg, msgStr, enabledLanguages } = i18n;
-    const { realm, auth, url, message, isAppInitiatedAction, properties } = kcContext;
+    const { realm, auth, url, message, isAppInitiatedAction } = kcContext;
 
     useEffect(() => {
         document.title = documentTitle ?? msgStr("loginTitle", realm.displayName || realm.name);
@@ -77,7 +77,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     <h1 className="krateo-title" id="kc-page-title">
                         {headerNode}
                     </h1>
-                    <InstallationLine i18n={i18n} installationName={installationNameOf(properties)} />
+                    <InstallationLine i18n={i18n} installationName={installationNameOf(realm)} />
                     {displayRequiredFields && (
                         <p className="krateo-small krateo-small--start">
                             <span aria-hidden="true">* </span>

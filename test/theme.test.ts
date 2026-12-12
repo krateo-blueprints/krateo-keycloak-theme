@@ -18,11 +18,13 @@ test("the portal's antd overrides reach the ConfigProvider unchanged; algorithm 
     assert.deepEqual(dark.algorithm, [antd.darkAlgorithm, antd.compactAlgorithm]);
 });
 
-test("the installation name: unset, blank and absent mean no name", () => {
-    assert.equal(installationNameOf({}), undefined);
-    assert.equal(installationNameOf({ KRATEO_INSTALLATION_NAME: "" }), undefined);
-    assert.equal(installationNameOf({ KRATEO_INSTALLATION_NAME: "   " }), undefined);
-    assert.equal(installationNameOf({ KRATEO_INSTALLATION_NAME: " acme-prod " }), "acme-prod");
+test("the installation name is the realm's display name, when it adds to the realm's name", () => {
+    assert.equal(installationNameOf({ name: "krateo" }), undefined);
+    assert.equal(installationNameOf({ name: "krateo", displayName: null }), undefined);
+    assert.equal(installationNameOf({ name: "krateo", displayName: "" }), undefined);
+    assert.equal(installationNameOf({ name: "krateo", displayName: "   " }), undefined);
+    assert.equal(installationNameOf({ name: "krateo", displayName: "krateo" }), undefined);
+    assert.equal(installationNameOf({ name: "krateo", displayName: " acme-prod " }), "acme-prod");
 });
 
 test("password rules list what the realm policy sets and nothing else", () => {

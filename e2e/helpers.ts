@@ -115,3 +115,14 @@ export function expectKrateoMail(mail: Mail): void {
     const link = linkIn(mail.Text);
     expect(mail.HTML.replace(/&amp;/g, "&")).toContain(link);
 }
+
+/** Sets (or clears, with "") the realm's display name: the installation's name, as the realm chart sets it. */
+export async function setDisplayName(displayName: string): Promise<void> {
+    const token = await adminToken();
+    const response = await fetch(`${KC}/admin/realms/${REALM}`, {
+        method: "PUT",
+        headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+        body: JSON.stringify({ realm: REALM, displayName })
+    });
+    expect(response.status).toBe(204);
+}

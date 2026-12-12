@@ -5,7 +5,14 @@
 <#assign setPassword = actions?seq_contains("UPDATE_PASSWORD")>
 <#assign variant = (verify && setPassword)?then("Both", verify?then("Verify", setPassword?then("Password", "Other")))>
 <#assign first = ((user.firstName)!"")?trim>
-<#assign installation = (properties.KRATEO_INSTALLATION_NAME!"")?trim>
+<#assign installation = "">
+<#if url??>
+  <#assign rawRealm = url.loginUrl?replace(".*/realms/([^/]+)/.*", "$1", "r")>
+  <#assign shownRealm = (realmName!"")?trim>
+  <#if shownRealm?has_content && shownRealm != rawRealm && shownRealm != rawRealm?cap_first>
+    <#assign installation = shownRealm>
+  </#if>
+</#if>
 <#assign who = installation?has_content?then(installation, realmName)>
 <#if variant == "Other">${msg("krateoActionsOtherTitle")}<#else>${msg("krateoActionsApprovedTitle")}</#if>
 

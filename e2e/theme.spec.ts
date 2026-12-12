@@ -2,11 +2,10 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 import { totp } from "./totp";
-import { CALLBACK, EXPECT_INSTALLATION, KC, KC_MANAGEMENT, REALM } from "./env";
+import { CALLBACK, KC, KC_MANAGEMENT, REALM } from "./env";
 import { adminToken, authUrl, expectKrateoMail, krateoPage, linkIn, mailTo, photographed, settled, shoot, signIn, userId } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
-test.skip(EXPECT_INSTALLATION !== "", "the second pass runs only installation.spec.ts");
 
 // The TOTP key of otpuser is the one the realm import carries, so the test and the realm cannot disagree.
 const OTP_KEY: string = (() => {

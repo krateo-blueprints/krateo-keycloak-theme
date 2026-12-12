@@ -26,8 +26,8 @@ Then set the realm's `loginTheme` and `emailTheme` to `krateo`. A Keycloak that 
 
 ## Configure
 
-One setting per installation, the name shown after "to Krateo PlatformOps": the `KRATEO_INSTALLATION_NAME`
-environment variable of the Keycloak pod. Unset, the name is left out. See
+One setting per installation, the name shown after "to Krateo PlatformOps": the realm's display name, which the
+realm chart sets. Shown only when it is set and differs from the realm's name. See
 [docs/configuration.md](docs/configuration.md).
 
 ## Examples

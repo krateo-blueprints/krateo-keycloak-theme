@@ -60,8 +60,7 @@ installation (`/keycloak` behind a path-mode gateway, nothing elsewhere), so it 
 at the root while the operator's probes (which read the same option from the custom resource) and the gateway
 expect the prefix.
 
-The image is therefore built for the **root path**. An installation that sets `keycloak.http.relativePath` must
-either set `startOptimized: false` on the Keycloak custom resource (the operator then runs `start`, which
-re-augments with the custom resource's options at every pod start, at the cost of the slow start this image
-exists to avoid), or use an image built with `--http-relative-path=<prefix>`. The blueprint chart has no
-`startOptimized` value yet; that is a change for the blueprint, not for this image.
+The image is therefore built for the **root path**, and there are no per-prefix images. The fix belongs to the
+blueprint: when `keycloak.http.relativePath` is set, it renders `startOptimized: false` for a custom image (the operator
+then runs `start`, which re-augments with the custom resource's options at every pod start, a slower start); root-path
+installs keep the optimized start this image exists for. Until the blueprint does, do not set `relativePath` with this image.

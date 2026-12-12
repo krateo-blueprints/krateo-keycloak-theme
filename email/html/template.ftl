@@ -2,7 +2,17 @@
      is inline and literal (mail clients drop <style> blocks and custom properties). The values come
      from the portal's tokens at build time (scripts/gen.ts fills the {{ }} holes). Table layout, because
      mail clients do not lay out flex. -->
-<#assign installation = (properties.KRATEO_INSTALLATION_NAME!"")?trim>
+<#-- The installation's name is the realm's display name (the email data model has no realm object, only realmName: the
+     display name, or the capitalised realm name when none is set; the realm's own name is in url.loginUrl). It is a name
+     only when it says something the realm's name does not. -->
+<#assign installation = "">
+<#if url??>
+  <#assign rawRealm = url.loginUrl?replace(".*/realms/([^/]+)/.*", "$1", "r")>
+  <#assign shownRealm = (realmName!"")?trim>
+  <#if shownRealm?has_content && shownRealm != rawRealm && shownRealm != rawRealm?cap_first>
+    <#assign installation = shownRealm>
+  </#if>
+</#if>
 
 <#macro chip text>
 <span style="font-family: {{typography.mono}}; font-size: 13px; padding: 2px 6px; border-radius: {{radius.md}}px; background: {{palette.lightgray}}; border: 1px solid {{palette.line}}; white-space: nowrap;">${text}</span>

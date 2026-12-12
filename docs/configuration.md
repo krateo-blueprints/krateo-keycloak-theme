@@ -11,13 +11,13 @@ timestamp: 2026-12-12T00:00:00Z
 
 ## Per installation
 
-| Setting | Where | Effect |
-| --- | --- | --- |
-| `KRATEO_INSTALLATION_NAME` | environment variable of the Keycloak pod | the chip after "to Krateo PlatformOps" on every login page, and "Sent by Krateo PlatformOps for <name>" in the emails. Unset or blank: left out. |
+The installation's name is the realm's **display name** (`realm.displayName`, which the realm chart sets per install).
+It is the chip after "to Krateo PlatformOps" on every login page, and "Sent by Krateo PlatformOps for <name>" in the
+emails. It is shown only when it is non-empty **and** differs from the realm's own name; otherwise the line is just
+"to Krateo PlatformOps". It is rendered as text (escaped). One image serves every installation.
 
-With the operator it is set on the pod template; see
-[../examples/keycloak-operator](../examples/keycloak-operator/README.md). It is read at runtime (Keycloak's
-`${env.NAME}` in the theme's properties), so one image serves every installation.
+In emails Keycloak hands the template only the display name (or the capitalised realm name when none is set), so the
+realm's name is read from the realm URL and both forms are treated as "no name".
 
 ## Baked into the image
 
