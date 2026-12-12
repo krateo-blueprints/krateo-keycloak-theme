@@ -25,6 +25,9 @@ test("the installation name is the realm's display name, when it adds to the rea
     assert.equal(installationNameOf({ name: "krateo", displayName: "" }), undefined);
     assert.equal(installationNameOf({ name: "krateo", displayName: "   " }), undefined);
     assert.equal(installationNameOf({ name: "krateo", displayName: "krateo" }), undefined);
+    assert.equal(installationNameOf({ name: "krateo", displayName: "Krateo" }), undefined);
+    assert.equal(installationNameOf({ name: "krateo", displayName: "KRATEO" }), undefined);
+    assert.equal(installationNameOf({ name: "krateo", displayName: "Krateo prod" }), "Krateo prod");
     assert.equal(installationNameOf({ name: "krateo", displayName: " acme-prod " }), "acme-prod");
 });
 
