@@ -9,6 +9,10 @@ timestamp: 2026-12-12T00:00:00Z
 
 # Log
 
+## 2026-12-12 — 0.1.1: automation hooks
+
+The message banner carries `data-krateo="alert"`, `data-krateo-alert-type` and `role="alert"` (errors), a failed sign-in shows it, and `docs/automation.md` lists the selectors promised stable, each asserted in `e2e/selectors.spec.ts`. The image is `26.6.3-0.1.1`.
+
 ## 2026-12-12 — first version
 
 The login theme (eight pages drawn, the rest in the frame), the email theme (execute actions, password reset,
