@@ -1,0 +1,8 @@
+misconfigurations:
+    - id: DS-0026
+      paths:
+          - Dockerfile
+      statement: >-
+          The image is run by the Keycloak Operator, which sets readiness, liveness and startup probes on the
+          management port (health/ready, health/live, health/started). The base image has no curl or wget, so a
+          HEALTHCHECK instruction would need a binary this image does not carry, and Kubernetes ignores it.

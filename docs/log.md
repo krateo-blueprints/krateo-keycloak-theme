@@ -1,0 +1,16 @@
+---
+type: Log
+title: krateo-keycloak-theme — log
+description: Curated history of krateo-keycloak-theme.
+resource: oci://ghcr.io/krateo-blueprints/krateo-keycloak
+tags: [log, history]
+timestamp: 2026-12-12T00:00:00Z
+---
+
+# Log
+
+## 2026-12-12 — first version
+
+The login theme (eight pages drawn, the rest in the frame), the email theme (execute actions, password reset,
+address verification), and the image on Keycloak 26.6.3. Blocked on the frontend's published tokens file:
+until it exists, `tokens/` is empty and only the test fixture builds (docs/tokens.md).

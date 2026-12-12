@@ -1,0 +1,113 @@
+name: e2e
+
+# Builds the theme jar and the image (never pushes), starts the image the way the Keycloak Operator does against
+# a Postgres service with a mail sink, and drives the theme with a real browser: the pages, the headers, the
+# emails, the screenshots. Runs on every pull request and every commit to main.
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+        env:
+          POSTGRES_USER: keycloak
+          POSTGRES_PASSWORD: keycloak-e2e
+          POSTGRES_DB: keycloak
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U keycloak"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.35.0@sha256:e8e223dffcee725fc0e54371980e4c640a8994bcc38426a381f71988ef0749ec
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      IMAGE: krateo-keycloak:e2e
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm ci
+
+      # The pinned, checksum-verified tokens: the e2e draws the real brand, and refuses to run without them.
+      - name: Check the pinned tokens
+        run: npm run check:tokens
+      - name: Generate from the pinned tokens
+        run: npm run gen
+      # Maven Central rate-limits shared runners (a 429 failed a build): keep Keycloakify's local repository between runs.
+      - name: Cache Keycloakify's Maven repository
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules/.cache/keycloakify/.m2
+          key: keycloakify-m2-${{ hashFiles('package-lock.json') }}
+          restore-keys: keycloakify-m2- # gitleaks:allow
+      - name: Build the theme jar (Keycloakify, Maven)
+        run: npm run build:theme
+      - name: The jar the Dockerfile copies exists
+        run: ls -l dist_keycloak/krateo-keycloak-theme.jar
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the image (not pushed)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ${{ env.IMAGE }}
+          build-args: |
+            THEME_VERSION=ci
+
+      - name: The image carries the build-time options the deployment uses
+        run: hack/check-image-options.sh "$IMAGE"
+
+      - name: Start Keycloak the way the operator does
+        run: e2e/start-keycloak.sh "$IMAGE"
+      - name: It started from the image's build
+        run: e2e/assert-optimized.sh
+
+      - name: Install the browser
+        run: npx playwright install --with-deps chromium
+      - name: e2e
+        run: npm run e2e
+
+      - name: Keycloak log
+        if: always()
+        run: docker logs keycloak > keycloak.log 2>&1 || true
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screenshots
+          path: screenshots/
+          if-no-files-found: warn
+      - name: Upload the Playwright report and Keycloak log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+            keycloak.log
+          if-no-files-found: warn
