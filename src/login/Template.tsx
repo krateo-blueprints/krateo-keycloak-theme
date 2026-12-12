@@ -55,7 +55,9 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
         return null;
     }
 
-    const showAttemptedUsername = auth !== undefined && auth.showUsername && !auth.showResetCredentials;
+    // The one-time-code page is the portal's step-up popup as well: the approved design has no username row
+    // and no "restart login" there, so it is left out of that page.
+    const showAttemptedUsername = auth !== undefined && auth.showUsername && !auth.showResetCredentials && kcContext.pageId !== "login-otp.ftl";
 
     return (
         <div className="krateo-page" data-krateo-theme="krateo" data-krateo-page={kcContext.pageId}>

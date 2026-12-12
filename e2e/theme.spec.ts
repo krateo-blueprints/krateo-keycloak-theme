@@ -184,9 +184,15 @@ test("approval email (execute actions): verify the address and set a password", 
     expect(mail.HTML).toContain("3 days");
     expect(mail.Text).toContain("Your username is newcomer");
     await page.goto(linkIn(mail.Text));
+    // Keycloak first says which actions the link asks for (its information page), then runs them in turn.
+    const info = krateoPage(page, "info.ftl");
+    await expect(info).toBeVisible();
+    await expect(info).toContainText("Verify Email");
+    await shoot(page, "08-actions-info");
+    await info.getByRole("link", { name: /proceed/i }).click();
     const set = krateoPage(page, "login-update-password.ftl");
     await expect(set).toBeVisible();
-    await shoot(page, "08-set-password");
+    await shoot(page, "09-set-password");
     await set.locator("#password-new").fill("newcomer-e2e-Passw0rd");
     await set.locator("#password-confirm").fill("newcomer-e2e-Passw0rd");
     await set.getByRole("button", { name: "Set password and continue" }).click();
@@ -197,7 +203,7 @@ test("email verification: the page, the email, and the info page the link ends o
     await signIn(page, "verifyme", "verifyme-e2e-Passw0rd");
     const card = krateoPage(page, "login-verify-email.ftl");
     await expect(card).toBeVisible();
-    await shoot(page, "09-verify-email");
+    await shoot(page, "10-verify-email");
 
     const mail = await mailTo("verifyme@example.com", "Confirm your Krateo access request");
     expectKrateoMail(mail);
@@ -209,7 +215,7 @@ test("email verification: the page, the email, and the info page the link ends o
     const other = await fresh.newPage();
     await other.goto(linkIn(mail.Text));
     await expect(krateoPage(other, "info.ftl")).toBeVisible();
-    await shoot(other, "10-info");
+    await shoot(other, "11-info");
     await fresh.close();
 });
 
@@ -222,7 +228,7 @@ test("an error from Keycloak is drawn in the frame", async ({ page }) => {
     const card = krateoPage(page, "error.ftl");
     await expect(card).toBeVisible();
     await expect(card.locator('[data-krateo="band"]')).toBeVisible();
-    await shoot(page, "11-error");
+    await shoot(page, "12-error");
 });
 
 test("a page this theme does not draw itself still renders in the frame (registration)", async ({ page }) => {
@@ -232,7 +238,7 @@ test("a page this theme does not draw itself still renders in the frame (registr
     await expect(card).toBeVisible();
     await expect(card.locator('[data-krateo="band"]')).toBeVisible();
     await expect(card.locator("form input").first()).toBeVisible();
-    await shoot(page, "12-register-default-page");
+    await shoot(page, "13-register-default-page");
 });
 
 test("every page the theme draws itself was photographed", () => {
