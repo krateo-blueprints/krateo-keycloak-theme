@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { ADMIN, KC, MAILPIT, REALM } from "./env";
 
 /** Creates the e2e realm (once per Keycloak: a second pass keeps it) and empties the mail sink. */
-export default async function globalSetup(): Promise<void> {
+export default async function globalSetup(): Promise<() => Promise<void>> {
     const token = await fetch(`${KC}/realms/master/protocol/openid-connect/token`, {
         method: "POST",
         body: new URLSearchParams({ grant_type: "password", client_id: "admin-cli", ...ADMIN })
@@ -26,4 +27,11 @@ export default async function globalSetup(): Promise<void> {
 
     const cleared = await fetch(`${MAILPIT}/api/v1/messages`, { method: "DELETE" });
     if (!cleared.ok) throw new Error(`mailpit clear: ${cleared.status}`);
+
+    // The portal's callback (the client's redirect URI): a flow that ends in a sign-in lands here.
+    const portal = createServer((_request, response) => {
+        response.writeHead(200, { "content-type": "text/html" }).end("<p>portal</p>");
+    });
+    await new Promise<void>((resolve, reject) => portal.once("error", reject).listen(3000, resolve));
+    return () => new Promise(resolve => portal.close(() => resolve()));
 }

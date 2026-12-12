@@ -6,11 +6,6 @@ export const authUrl = (extra = ""): string =>
     `${KC}/realms/${REALM}/protocol/openid-connect/auth?client_id=portal&response_type=code&scope=openid` +
     `&redirect_uri=${encodeURIComponent(CALLBACK)}&state=e2e${extra}`;
 
-/** Keeps the portal's callback from failing to connect: the test only needs to see the request go out. */
-export async function stubCallback(page: Page): Promise<void> {
-    await page.route("http://localhost:3000/**", route => route.fulfill({ status: 200, contentType: "text/html", body: "<p>portal</p>" }));
-}
-
 /** The set-password page was accepted: Keycloak sent the browser on to the portal's callback, or drew another page. */
 export async function settled(page: Page): Promise<void> {
     await Promise.race([

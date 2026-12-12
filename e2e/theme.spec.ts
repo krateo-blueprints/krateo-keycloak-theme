@@ -3,20 +3,7 @@ import { expect, test } from "@playwright/test";
 
 import { totp } from "./totp";
 import { CALLBACK, EXPECT_INSTALLATION, KC, KC_MANAGEMENT, REALM } from "./env";
-import {
-    adminToken,
-    authUrl,
-    expectKrateoMail,
-    krateoPage,
-    linkIn,
-    mailTo,
-    photographed,
-    settled,
-    shoot,
-    signIn,
-    stubCallback,
-    userId
-} from "./helpers";
+import { adminToken, authUrl, expectKrateoMail, krateoPage, linkIn, mailTo, photographed, settled, shoot, signIn, userId } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 test.skip(EXPECT_INSTALLATION !== "", "the second pass runs only installation.spec.ts");
@@ -94,7 +81,6 @@ test("a failed sign-in is shown in the frame", async ({ page }) => {
 });
 
 test("signing in, then the logout confirmation", async ({ page }) => {
-    await stubCallback(page);
     await signIn(page, "alice", "alice-e2e-Passw0rd");
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
     const response = await page.goto(`${KC}/realms/${REALM}/protocol/openid-connect/logout`);
@@ -109,7 +95,6 @@ test("signing in, then the logout confirmation", async ({ page }) => {
 });
 
 test("one-time code: the page renders in the frame, the code is accepted", async ({ page }) => {
-    await stubCallback(page);
     await signIn(page, "otpuser", "otpuser-e2e-Passw0rd");
     const card = krateoPage(page, "login-otp.ftl");
     await expect(card).toBeVisible();
@@ -146,7 +131,6 @@ test("step-up popup: window.opener survives Keycloak's pages, and the popup can 
 });
 
 test("password reset: the email, then the set-password page", async ({ page }) => {
-    await stubCallback(page);
     await page.goto(authUrl());
     await page.getByRole("link", { name: "Forgot password?" }).click();
     const card = krateoPage(page, "login-reset-password.ftl");
@@ -198,8 +182,6 @@ test("approval email (execute actions): verify the address and set a password", 
     expect(mail.HTML).toContain("Verify email and set password");
     expect(mail.HTML).toContain("72 hours");
     expect(mail.Text).toContain("Your username is newcomer");
-
-    await stubCallback(page);
     await page.goto(linkIn(mail.Text));
     const set = krateoPage(page, "login-update-password.ftl");
     await expect(set).toBeVisible();
