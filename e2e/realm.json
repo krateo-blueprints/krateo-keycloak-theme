@@ -35,7 +35,12 @@
             "emailVerified": true,
             "firstName": "Alice",
             "lastName": "Example",
-            "credentials": [{ "type": "password", "value": "alice-e2e-Passw0rd" }]
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "alice-e2e-Passw0rd"
+                }
+            ]
         },
         {
             "username": "otpuser",
@@ -45,7 +50,10 @@
             "firstName": "Otto",
             "lastName": "Example",
             "credentials": [
-                { "type": "password", "value": "otpuser-e2e-Passw0rd" },
+                {
+                    "type": "password",
+                    "value": "otpuser-e2e-Passw0rd"
+                },
                 {
                     "type": "otp",
                     "userLabel": "e2e authenticator",
@@ -61,7 +69,12 @@
             "emailVerified": true,
             "firstName": "Rita",
             "lastName": "Example",
-            "credentials": [{ "type": "password", "value": "resetme-e2e-Passw0rd" }]
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "resetme-e2e-Passw0rd"
+                }
+            ]
         },
         {
             "username": "newcomer",
@@ -78,8 +91,36 @@
             "emailVerified": false,
             "firstName": "Vera",
             "lastName": "Example",
-            "credentials": [{ "type": "password", "value": "verifyme-e2e-Passw0rd" }],
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "verifyme-e2e-Passw0rd"
+                }
+            ],
             "requiredActions": ["VERIFY_EMAIL"]
+        },
+        {
+            "username": "profileme",
+            "enabled": true,
+            "email": "profileme@example.com",
+            "emailVerified": true,
+            "firstName": "Pia",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "profileme-e2e-Passw0rd"
+                }
+            ],
+            "requiredActions": ["UPDATE_PROFILE"]
+        },
+        {
+            "username": "selectme",
+            "enabled": true,
+            "email": "selectme@example.com",
+            "emailVerified": true,
+            "firstName": "Sel",
+            "lastName": "Example"
         }
     ]
 }

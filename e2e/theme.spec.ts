@@ -88,7 +88,12 @@ test("a failed sign-in is shown in the frame", async ({ page }) => {
     await page.locator("#password").fill("not-the-password");
     await page.locator("#kc-login").click();
     await expect(krateoPage(page, "login.ftl")).toBeVisible();
-    await expect(page.locator("#username-error")).toBeVisible();
+    // the message banner: stable attributes for automation (docs/automation.md); Keycloak's one message, said once
+    const alert = page.locator('[data-krateo="alert"]');
+    await expect(alert).toBeVisible();
+    await expect(alert).toHaveAttribute("data-krateo-alert-type", "error");
+    await expect(alert).toHaveAttribute("role", "alert");
+    await expect(alert).toContainText("Invalid username or password");
     await shoot(page, "02-login-failed");
 });
 

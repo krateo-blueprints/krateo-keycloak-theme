@@ -73,6 +73,9 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     {displayMessage && message !== undefined && (message.type !== "warning" || !isAppInitiatedAction) && (
                         <Alert
                             className="krateo-banner"
+                            data-krateo="alert"
+                            data-krateo-alert-type={message.type}
+                            role={message.type === "error" ? "alert" : undefined}
                             type={alertTypes[message.type]}
                             showIcon
                             title={<span dangerouslySetInnerHTML={{ __html: kcSanitize(message.summary) }} />}

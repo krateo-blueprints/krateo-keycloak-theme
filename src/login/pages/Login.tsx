@@ -20,7 +20,6 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
     useScript({ webAuthnButtonId, kcContext, i18n });
 
     const failed = messagesPerField.existsError("username", "password");
-    const failure = failed ? messagesPerField.getFirstError("username", "password") : undefined;
 
     return (
         <Template
@@ -28,7 +27,7 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
             i18n={i18n}
             doUseDefaultCss={doUseDefaultCss}
             classes={classes}
-            displayMessage={!failed}
+            displayMessage
             headerNode={msg("doLogIn")}
             displayInfo={realm.password && realm.registrationAllowed && !registrationDisabled}
             infoNode={
@@ -70,7 +69,6 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
                                               ? msg("usernameOrEmail")
                                               : msg("email")
                                     }
-                                    error={failure}
                                 >
                                     <TextInput
                                         id="username"
@@ -82,7 +80,7 @@ export default function Login(props: PageProps<Extract<KcContext, { pageId: "log
                                     />
                                 </Field>
                             )}
-                            <Field id="password" label={msg("password")} error={usernameHidden ? failure : undefined} tight>
+                            <Field id="password" label={msg("password")} tight>
                                 <PasswordInput i18n={i18n} id="password" name="password" autoComplete="current-password" invalid={failed} />
                             </Field>
                             <div className="krateo-row-end" style={{ marginTop: 8 }}>

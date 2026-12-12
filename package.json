@@ -1,6 +1,6 @@
 {
     "name": "krateo-keycloak-theme",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "private": true,
     "description": "Keycloak login and email theme `krateo`, styled as the Krateo portal's sign-in",
     "license": "Apache-2.0",

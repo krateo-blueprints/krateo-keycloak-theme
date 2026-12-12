@@ -14,7 +14,7 @@ The theme's version is `package.json`'s `version`; the Keycloak version is the b
 
 1. Bump `version` in `package.json` (and the base image's tag and digest together, when Keycloak moves).
 2. Merge to `main`; `lint` and `e2e` run on the merge commit.
-3. Tag that commit with the plain semver of `package.json` (`0.1.0`, no `v`).
+3. Tag that commit with the plain semver of `package.json` (`0.1.1`, no `v`).
 
 `release.yaml` then refuses unless the tag is on `main`, equals the theme version, and the commit has a
 successful `lint` and `e2e` run; it builds from the **pinned tokens** (it fails while `tokens/` is missing or

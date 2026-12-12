@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the image's tag, `<keycloak version>-<theme version>` (26.6.3-0.1.0): the Keycloak version is the
+# Prints the image's tag, `<keycloak version>-<theme version>` (26.6.3-0.1.1): the Keycloak version is the
 # base image's tag in the Dockerfile, the theme version is package.json's. With --check VERSION it also
 # fails unless VERSION (a release tag) equals the theme version.
 set -euo pipefail

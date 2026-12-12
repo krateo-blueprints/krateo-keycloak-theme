@@ -20,4 +20,5 @@ The `krateo` theme for Keycloak 26.6.3 and the image that carries it.
 - [log.md](log.md): history
 - [tokens.md](tokens.md): the pinned design tokens and the shape of their file
 - [image.md](image.md): the image's build options, where each comes from, and what differs per install
+- [automation.md](automation.md): the selectors promised stable for automation
 - [step-up.md](step-up.md): what Keycloak gives the one-time-code page
