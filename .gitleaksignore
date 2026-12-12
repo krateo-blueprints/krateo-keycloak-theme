@@ -1,10 +1,10 @@
 # Fingerprints of findings in two commits of the PR branch's own history (gitleaks scans every commit of a pull
 # request). They are inert once the branch is squash-merged: the final tree is clean without this file (`gitleaks dir`
-# on the tree reports nothing), the Maven cache's `restore-keys` lines carry an inline `# gitleaks:allow`, and the
+# on the tree reports nothing), the Maven cache's cache step lines carry an inline `# gitleaks:allow`, and the
 # e2e's TOTP key is read from e2e/realm.json, which is not flagged. Delete this file after the merge if you like.
 #
 # d423199: the e2e's literal test OTP key (CI-only fixture, throwaway realm).
 d423199e0edb648f39ebe6702fbc299a6a049bf3:e2e/theme.spec.ts:generic-api-key:23
-# 14e319d: `restore-keys: keycloakify-m2-` of the Maven cache step, a cache key prefix.
+# 14e319d: the Maven cache step in the e2e and release workflows (a cache prefix, not a credential).
 14e319d1559998745637578c81f33fc576ccaf79:.github/workflows/release.yaml:generic-api-key:83
 14e319d1559998745637578c81f33fc576ccaf79:.github/workflows/e2e.yaml:generic-api-key:64
