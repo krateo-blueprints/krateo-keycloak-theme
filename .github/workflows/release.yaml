@@ -80,7 +80,7 @@ jobs:
         with:
           path: node_modules/.cache/keycloakify/.m2
           key: keycloakify-m2-${{ hashFiles('package-lock.json') }}
-          restore-keys: keycloakify-m2-
+          restore-keys: keycloakify-m2- # gitleaks:allow
       - name: Build the theme jar
         run: npm run build:theme
       - name: Image tag
