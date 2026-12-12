@@ -49,6 +49,8 @@ export async function shoot(page: Page, name: string): Promise<void> {
         for (const size of sizes) {
             await page.setViewportSize(size);
             await page.evaluate(() => document.fonts.ready);
+            // antd's colour transitions (0.24s) must finish before the page is photographed
+            await page.waitForTimeout(500);
             const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             expect(overflow, `${name} at ${size.width}x${size.height} (${scheme}) scrolls sideways`).toBeLessThanOrEqual(0);
             await page.screenshot({ path: `screenshots/${name}-${pageId}-${size.width}x${size.height}-${scheme}.png` });
@@ -128,6 +130,8 @@ export function expectKrateoMail(mail: Mail): void {
     expect(mail.HTML).toContain('data-krateo-email="band"');
     expect(mail.HTML).toContain('data-krateo-email="button"');
     expect(mail.HTML).toContain("Krateo | PlatformOps");
+    // every inline style closes where it should (a font stack's double quotes once broke the heading's)
+    expect(mail.HTML).toMatch(/<h1 style="[^"]*font-family: [^"]*letter-spacing[^"]*">/);
     expect(mail.Text.trim().length).toBeGreaterThan(0);
     const link = linkIn(mail.Text);
     expect(mail.HTML.replace(/&amp;/g, "&")).toContain(link);

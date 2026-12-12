@@ -193,6 +193,7 @@ test("approval email (execute actions): verify the address and set a password", 
     const mail = await mailTo("newcomer@example.com", "Finish setting up your Krateo account");
     expectKrateoMail(mail);
     expect(mail.HTML).toContain("Your access is approved");
+    expect(mail.HTML).toContain("account on Krateo PlatformOps was approved");
     expect(mail.HTML).toContain("Verify email and set password");
     expect(mail.HTML).toContain("3 days");
     expect(mail.Text).toContain("Your username is newcomer");

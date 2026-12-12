@@ -65,3 +65,9 @@ test("email holes are filled from the light tokens and the antd tokens", () => {
 test("an unknown email hole is an error, never a guess", () => {
     assert.throws(() => fillHoles("{{palette.nope}}", tokens, "template.ftl"), /palette\.nope/);
 });
+
+test("a hole inside a style attribute never carries a double quote", () => {
+    const out = fillHoles('<p style="font-family: {{typography.family}}">', tokens, "t");
+
+    assert.equal(out.split('"').length - 1, 2, out);
+});

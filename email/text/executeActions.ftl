@@ -13,7 +13,7 @@
     <#assign installation = shownRealm>
   </#if>
 </#if>
-<#assign who = installation?has_content?then(installation, realmName)>
+<#assign who = installation?has_content?then(installation, "Krateo PlatformOps")>
 <#if variant == "Other">${msg("krateoActionsOtherTitle")}<#else>${msg("krateoActionsApprovedTitle")}</#if>
 
 <#if first?has_content>${msg("krateoGreetingNamed", first)}<#else>${msg("krateoGreeting")}</#if>

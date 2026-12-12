@@ -22,6 +22,7 @@ export function fillHoles(template: string, tokens: Tokens, origin: string): str
         if (typeof value !== "string" && typeof value !== "number") {
             throw new Error(`${origin}: {{${path}}} is not a token the file defines`);
         }
-        return String(value);
+        // the holes sit inside style="..." attributes: a font stack's double quotes become single ones
+        return String(value).replaceAll('"', "'");
     });
 }
