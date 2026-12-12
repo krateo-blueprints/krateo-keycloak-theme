@@ -63,28 +63,18 @@ test("info continue and the banner attributes: #kc-info-continue, [data-krateo=a
     }
 });
 
-test("review profile (login-update-profile.ftl, Keycloakify's DefaultPage in the frame): what is observed", async ({ page }, testInfo) => {
+test("review profile (login-update-profile.ftl, Keycloakify's DefaultPage in the frame): heading and submit", async ({ page }) => {
     await signIn(page, "profileme", "profileme-e2e-Passw0rd");
     const card = krateoPage(page, "login-update-profile.ftl");
     await expect(card).toBeVisible();
     await expect(card.locator('[data-krateo="band"]')).toBeVisible();
-    const heading = card.locator("h1#kc-page-title");
-    const submit = card.locator('form input[type="submit"], form button[type="submit"]');
-    const observed = {
-        heading: (await heading.textContent())?.trim(),
-        submitCount: await submit.count(),
-        submit: await submit.first().evaluate(el => ({
-            tag: el.tagName,
-            id: el.id,
-            name: el.getAttribute("name"),
-            type: el.getAttribute("type"),
-            value: el.getAttribute("value"),
-            text: el.textContent?.trim()
-        })),
-        fields: await card
-            .locator("form input:not([type=hidden]):not([type=submit])")
-            .evaluateAll(els => els.map(el => ({ id: el.id, name: el.getAttribute("name"), type: el.getAttribute("type") })))
-    };
-    console.log(`review-profile observed: ${JSON.stringify(observed)}`);
-    await testInfo.attach("review-profile.json", { body: JSON.stringify(observed, null, 2), contentType: "application/json" });
+    // measured against Keycloak 26.6.3: the heading and the one submit control (an input, with no id or name)
+    await expect(card.locator("h1#kc-page-title")).toHaveText("Update Account Information");
+    const submit = card.locator('form input[type="submit"]');
+    await expect(submit).toHaveCount(1);
+    await expect(submit).toHaveAttribute("value", "Submit");
+    await expect(card.getByRole("button", { name: "Submit" })).toBeVisible();
+    for (const field of ["email", "firstName", "lastName"]) {
+        await expect(card.locator(`input#${field}[name=${field}]`)).toBeVisible();
+    }
 });

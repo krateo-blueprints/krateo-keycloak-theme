@@ -9,5 +9,6 @@ docs/release.md: how a release ships
 docs/log.md: history
 docs/tokens.md: the pinned design tokens, their file's shape, how to sync
 docs/image.md: build options of the image and where each comes from
+docs/automation.md: the selectors promised stable for automation
 docs/step-up.md: what Keycloak provides to the one-time-code page
 examples/keycloak-operator/README.md: a Keycloak custom resource running the image
