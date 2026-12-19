@@ -9,7 +9,7 @@ timestamp: 2026-12-12T00:00:00Z
 
 # krateo-keycloak-theme
 
-The `krateo` theme for Keycloak 26.6.3 and the image that carries it.
+The `krateo` theme for Keycloak 26.8.3 and the image that carries it.
 
 - [overview.md](overview.md): what the theme draws and why it is built this way
 - [usage.md](usage.md): running the image, setting the realm's themes, developing a page

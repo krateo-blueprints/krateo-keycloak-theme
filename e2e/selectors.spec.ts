@@ -68,7 +68,7 @@ test("review profile (login-update-profile.ftl, Keycloakify's DefaultPage in the
     const card = krateoPage(page, "login-update-profile.ftl");
     await expect(card).toBeVisible();
     await expect(card.locator('[data-krateo="band"]')).toBeVisible();
-    // measured against Keycloak 26.6.3: the heading and the one submit control (an input, with no id or name)
+    // measured against Keycloak 26.8.3: the heading and the one submit control (an input, with no id or name)
     await expect(card.locator("h1#kc-page-title")).toHaveText("Update Account Information");
     const submit = card.locator('form input[type="submit"]');
     await expect(submit).toHaveCount(1);

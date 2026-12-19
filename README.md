@@ -6,7 +6,7 @@ The `krateo` Keycloak theme and the Keycloak image that ships it. The login page
 the Krateo portal's own sign-in: a 400px card on the plain background, the violet-to-blue band carrying the
 logo, Syne titles, 32px controls, light and dark from the visitor's own colour scheme. Built with
 [Keycloakify](https://www.keycloakify.dev) 11 and antd 6, themed by the portal's own antd overrides, and
-packaged as `ghcr.io/krateo-blueprints/krateo-keycloak`, a Keycloak 26.6.3 image augmented at build time so
+packaged as `ghcr.io/krateo-blueprints/krateo-keycloak`, a Keycloak 26.8.3 image augmented at build time so
 the Keycloak Operator starts it with `--optimized`.
 
 The design tokens are never copied into this repository by hand: they are the frontend's, published with each

@@ -9,15 +9,15 @@ timestamp: 2026-12-12T00:00:00Z
 
 # The image
 
-`ghcr.io/krateo-blueprints/krateo-keycloak:<keycloak version>-<theme version>`, for example `26.6.3-0.1.2`.
-The `Dockerfile` starts from `quay.io/keycloak/keycloak:26.6.3` pinned by digest, copies the theme jar into
+`ghcr.io/krateo-blueprints/krateo-keycloak:<keycloak version>-<theme version>`, for example `26.6.3-0.1.2` (the last published; the next is on 26.8.3).
+The `Dockerfile` starts from `quay.io/keycloak/keycloak:26.8.3` pinned by digest, copies the theme jar into
 `/opt/keycloak/providers/`, and runs `kc.sh build` with the options in `image/build-options`.
 
 ## Why build-time options matter here
 
 The Keycloak Operator starts a custom image (`spec.image` set) with `--optimized` unless the custom resource says
-`startOptimized: false` (operator `KeycloakDeploymentDependentResource`, 26.6.3, the `OPTIMIZED_ARG` branch). Its
-own guide for custom images (`docs/guides/operator/customizing-keycloak.adoc`, 26.6.3) states two consequences:
+`startOptimized: false` (operator `KeycloakDeploymentDependentResource`, re-verified at 26.8.3, the `OPTIMIZED_ARG` branch). Its
+own guide for custom images (`docs/guides/operator/customizing-keycloak.adoc`, re-verified at 26.8.3) states two consequences:
 
 - "When using the optimized custom image, `health-enabled` and `metrics-enabled` options need to be explicitly set
   in the Containerfile."
