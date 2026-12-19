@@ -9,12 +9,12 @@ timestamp: 2026-12-12T00:00:00Z
 
 # The one-time-code page and the step-up label
 
-The design names the gated action on the step-up page: "<label> needs a stronger sign-in." Keycloak 26.6.3 does
+The design names the gated action on the step-up page: "<label> needs a stronger sign-in." Keycloak 26.8.3 does
 not hand the theme that label, so the page uses generic copy. Nothing is invented.
 
 ## What `login-otp.ftl` receives
 
-Read from Keycloak 26.6.3's `FreeMarkerLoginFormsProvider` and the beans it puts in the data model:
+Read from Keycloak 26.8.3's (re-verified from 26.6.3) `FreeMarkerLoginFormsProvider` and the beans it puts in the data model:
 
 - `otpLogin`: the user's OTP credentials (`id`, `userLabel`) and the selected one;
 - `url`, `auth` (attempted username, whether to offer another way), `realm`, `client` (`clientId`, `name`,

@@ -28,7 +28,7 @@ and `e2e/theme.spec.ts` asserts the banner on the failed sign-in, so a change ca
 ## Review profile (`login-update-profile.ftl`)
 
 Rendered by Keycloakify's default page inside the Krateo frame, so it carries the root, the band and `h1#kc-page-title`
-but not the theme's own controls. Measured by the e2e on Keycloak 26.6.3, for a user with the `UPDATE_PROFILE`
+but not the theme's own controls. Measured by the e2e on Keycloak 26.8.3, for a user with the `UPDATE_PROFILE`
 required action:
 
 - heading: `h1#kc-page-title` reads **"Update Account Information"**;

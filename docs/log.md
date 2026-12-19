@@ -9,6 +9,13 @@ timestamp: 2026-12-12T00:00:00Z
 
 # Log
 
+## 2026-12-19 — Keycloak 26.8.3 base (GHSA-4gv3-mc9p-5wqc)
+
+The base image moves from Keycloak 26.6.3 to 26.8.3, pinned by its multi-arch index digest, to take the fix for
+GHSA-4gv3-mc9p-5wqc (critical, `keycloak-services` before 26.6.6). The operator source claims in `docs/image.md`
+(the `OPTIMIZED_ARG` branch, the three health probes, the custom-image guide) and the login data model in
+`docs/step-up.md` were re-read at 26.8.3 and still hold. The Keycloakify target `all-other-versions` already covers 26.8.
+
 ## 2026-12-12 — 0.1.2: installation name ignores case
 
 The "to Krateo PlatformOps · <name>" chip no longer shows a realm display name that only re-capitalises the
