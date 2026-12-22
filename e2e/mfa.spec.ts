@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 import { CALLBACK, KC, REALM } from "./env";
 import { adminToken, authUrl, krateoPage, shoot, signIn, userId } from "./helpers";
@@ -66,6 +66,15 @@ async function passwordStep(page: Page, username: string): Promise<void> {
 async function credentialsOf(token: string, id: string): Promise<{ id: string; type: string }[]> {
     const response = await fetch(`${KC}/admin/realms/${REALM}/users/${id}/credentials`, { headers: { authorization: `Bearer ${token}` } });
     return (await response.json()) as { id: string; type: string }[];
+}
+
+/** The "Try another way" link of a page. */
+const anotherWay = (card: Locator): Locator => card.getByText(/another way/i).first();
+
+/** The key's entry on the choice page. */
+function keyOption(card: Locator): Locator {
+    const options = card.locator("button, [role=button], a").filter({ hasText: /passkey|security key/i });
+    return options.first();
 }
 
 const stored: Record<string, Credential[]> = {};
@@ -151,13 +160,13 @@ test("code page with another way, the choice page, and the key page", async ({ c
     await passwordStep(page, "bothme");
     const code = krateoPage(page, "login-otp.ftl");
     await expect(code).toBeVisible();
-    await expect(code.getByText(/another way/i).first()).toBeVisible();
+    await expect(anotherWay(code)).toBeVisible();
     await shoot(page, "26-code-with-another-way");
-    await code.getByText(/another way/i).first().click();
+    await anotherWay(code).click();
     const choose = krateoPage(page, "select-authenticator.ftl");
     await expect(choose).toBeVisible();
     await shoot(page, "27-choose-method");
-    await choose.locator("button, [role=button], a").filter({ hasText: /passkey|security key/i }).first().click();
+    await keyOption(choose).click();
     await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
     await shoot(page, "28-key-sign-in-after-choice");
     await page.locator("#authenticateWebAuthnButton").click();
@@ -169,16 +178,16 @@ test("no key at hand after choosing the key: the error page offers another way",
     await passwordStep(page, "bothme");
     const code = krateoPage(page, "login-otp.ftl");
     await expect(code).toBeVisible();
-    await code.getByText(/another way/i).first().click();
+    await anotherWay(code).click();
     const choose = krateoPage(page, "select-authenticator.ftl");
-    await choose.locator("button, [role=button], a").filter({ hasText: /passkey|security key/i }).first().click();
+    await keyOption(choose).click();
     await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
     await page.locator("#authenticateWebAuthnButton").click();
     const card = krateoPage(page, "webauthn-error.ftl");
     await expect(card).toBeVisible();
     await shoot(page, "29-key-error-with-another-way");
     await expect(card.locator("#kc-try-again")).toBeVisible();
-    await expect(card.getByText(/another way/i).first()).toBeVisible();
+    await expect(anotherWay(card)).toBeVisible();
 });
 
 test("removing a factor asks first", async ({ context, page }) => {
@@ -203,5 +212,6 @@ test("removing a factor asks first", async ({ context, page }) => {
     await card.locator("#kc-decline").click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
     const after = await credentialsOf(token, id);
-    expect(after.map(c => c.type), "declining removed nothing").toContain("webauthn");
+    const types = after.map(c => c.type);
+    expect(types, "declining removed nothing").toContain("webauthn");
 });
