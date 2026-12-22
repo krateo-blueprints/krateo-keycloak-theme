@@ -144,8 +144,15 @@ test("pictures: each account page, light and dark, wide and narrow", async ({ pa
     const absent: string[] = [];
     for (const p of pages) {
         await page.goto(ACCOUNT + p.path);
-        const title = page.locator(".pf-v5-c-page__main-section h1").first();
-        if (!(await title.isVisible({ timeout: 10_000 }).catch(() => false))) {
+        // Keycloak's own test id on the page heading. waitFor, not isVisible: isVisible ignores its timeout and
+        // answers at once, so it reported every page absent before the console had rendered.
+        const title = page.locator('[data-testid="page-heading"]').first();
+        if (
+            !(await title.waitFor({ state: "visible", timeout: 10_000 }).then(
+                () => true,
+                () => false
+            ))
+        ) {
             // A page Keycloak does not offer for this realm (Linked accounts needs an identity provider) is
             // reported, not failed: what Keycloak shows is not this theme's to decide.
             absent.push(p.name);
