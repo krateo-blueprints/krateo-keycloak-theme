@@ -140,6 +140,13 @@ export function expectKrateoMail(mail: Mail): void {
     expect(mail.HTML.replace(/&amp;/g, "&")).toContain(link);
 }
 
+/** Every mail that is about an account names it: "Account: <username>" in the HTML and the text part, and not in the subject. */
+export function expectAccountLine(mail: Mail, username: string): void {
+    expect(mail.Text).toContain(`Account: ${username}`);
+    expect(mail.HTML).toMatch(/Account: <strong data-krateo-email="username"[^>]*>/);
+    expect(mail.Subject).not.toContain(username);
+}
+
 /** Sets (or clears, with "") the realm's display name: the installation's name, as the realm chart sets it. */
 export async function setDisplayName(displayName: string): Promise<void> {
     const token = await adminToken();

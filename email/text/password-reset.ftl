@@ -4,7 +4,9 @@ ${msg("krateoResetTitle")}
 
 <#if first?has_content>${msg("krateoGreetingNamed", first)}<#else>${msg("krateoGreeting")}</#if>
 
-${msg("krateoResetBody", user.username)}
+${msg("krateoResetBody")}
+
+${msg("krateoAccount", user.username)}
 
 ${msg("krateoResetButton")}: ${link}
 

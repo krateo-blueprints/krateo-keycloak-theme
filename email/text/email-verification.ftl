@@ -5,7 +5,9 @@ ${msg("krateoGreeting")}
 
 ${msg("krateoVerifyBody")}
 
-${msg("krateoVerifyButton")}: ${link}
+<#if (user.username)?has_content>${msg("krateoAccount", user.username)}
+
+</#if>${msg("krateoVerifyButton")}: ${link}
 
 ${msg("krateoVerifyExpiry", linkExpirationFormatter(linkExpiration))}
 

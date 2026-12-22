@@ -28,7 +28,7 @@ The pages are drawn by the theme's React bundle, so these are attributes of the 
 | `data-krateo="popup-cancel"` | the cancel link of the one-time-code page | drawn only when `window.opener` is set |
 | `data-krateo="password-rules"` | the realm's password policy under the new-password field | |
 
-The emails carry `data-krateo-email="frame"`, `"band"` and `"button"`.
+The emails carry `data-krateo-email="frame"`, `"band"` and `"button"`; the line "Account: <username>" is `"account"` and the username in it `"username"` (escaped, and it breaks anywhere so a very long one stays inside the card).
 
 ## Custom message keys (English)
 
@@ -36,7 +36,7 @@ The emails carry `data-krateo-email="frame"`, `"band"` and `"button"`.
 of Keycloak's `doLogIn`, `doLogout`, `doForgotPassword` and `passwordNew` to the portal's wording
 (`src/login/i18n.ts`). A refused one-time code (`invalidTotpMessage`, on the sign-in, step-up and authenticator set-up pages) says why that often happens: each code works only once, wait for the next one. Keycloak words a
 locked account's refusal like a wrong code on purpose, so `accountTemporarilyDisabledMessageTotp` and `accountPermanentlyDisabledMessageTotp` carry the identical text (a unit test and the page test keep them so). The theme
-ships English only; every other language keeps Keycloak's own texts. Email messages are in `email/messages/messages_en.properties`
+ships English only. The second-factor pages (authenticator app set-up, security key registration, sign-in and error, the choice of method, removing a factor) are Keycloak's pages in the frame with these texts in one vocabulary ("authenticator app", "security key", "code"), a line of next steps on the pages where a person may have nothing at hand (`krateoKeyHint*`, `krateoTotpHint`), and every error saying what to do next.  every other language keeps Keycloak's own texts. Email messages are in `email/messages/messages_en.properties`
 (`krateoActions*`, `krateoReset*`, `krateoVerify*`).
 
 ## Email templates

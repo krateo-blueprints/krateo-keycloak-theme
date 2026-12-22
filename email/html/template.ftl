@@ -22,6 +22,14 @@
 <h1 style="margin: 0 0 16px; font-family: {{typography.display}}; font-size: {{text.h3}}; line-height: 1.2; font-weight: {{typography.weight.bolder}}; letter-spacing: -0.01em; color: {{palette.text}};">${text}</h1>
 </#macro>
 
+<#-- The account the mail is about: "Account: <username>". The username is a person's own text, so it is escaped by the
+     HTML output format, and it may be long: it breaks anywhere rather than push the card wider than a phone. -->
+<#macro account>
+<#if (user.username)?has_content>
+<p data-krateo-email="account" style="margin: 0 0 24px; font-size: {{text.body}}; line-height: 24px; color: {{palette.text}};"><#assign parts = msg("krateoAccount", "@@user@@")?split("@@user@@")>${parts[0]}<strong data-krateo-email="username" style="font-weight: 600; word-break: break-all; overflow-wrap: anywhere;">${user.username}</strong>${(parts[1])!""}</p>
+</#if>
+</#macro>
+
 <#macro paragraph bottom=24>
 <p style="margin: 0 0 ${bottom}px; font-size: {{text.body}}; line-height: 24px; color: {{palette.text}};"><#nested></p>
 </#macro>

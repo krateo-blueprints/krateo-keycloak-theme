@@ -20,8 +20,10 @@
 
 <#if variant == "Other">${msg("krateoActionsOtherBody", who, requiredActionsText)}<#else>${msg("krateoActions${variant}Body", who)}</#if>
 
+${msg("krateoAccount", user.username)}
+
 ${msg("krateoActions${variant}Button")}: ${link}
 
-${msg("krateoExpiresIn", linkExpirationFormatter(linkExpiration))}<#if variant != "Other"> ${msg("krateoYourUsername", user.username)}</#if>
+${msg("krateoExpiresIn", linkExpirationFormatter(linkExpiration))}
 
 <#if variant == "Other">${msg("krateoActionsOtherIgnore")}<#else>${msg("krateoActionsIgnore")}</#if>
