@@ -1,0 +1,186 @@
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+
+import { CALLBACK, KC, REALM } from "./env";
+import { adminToken, authUrl, krateoPage, shoot, signIn, userId } from "./helpers";
+import { totp } from "./totp";
+
+// The second-factor pages: the code app's set-up, the security key's registration, sign-in and error, "Try another way", and removing a factor.
+// The key is Chromium's virtual authenticator (CDP WebAuthn), so a real WebAuthn ceremony runs against the real Keycloak.
+test.describe.configure({ mode: "serial" });
+
+const OTP_KEY = "e2e-otp-secret-0123456789";
+
+type Credential = Record<string, unknown>;
+type Key = { page: Page; authenticatorId: string; send: (method: string, params?: Record<string, unknown>) => Promise<unknown> };
+
+/** A virtual security key on this page, holding `credentials` (empty: a key that does not know this account, or none at hand). */
+async function withKey(context: BrowserContext, page: Page, credentials: Credential[] = []): Promise<Key> {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send("WebAuthn.enable");
+    const { authenticatorId } = (await cdp.send("WebAuthn.addVirtualAuthenticator", {
+        options: {
+            protocol: "ctap2",
+            transport: "usb",
+            hasResidentKey: true,
+            hasUserVerification: true,
+            isUserVerified: true,
+            automaticPresenceSimulation: true
+        }
+    })) as { authenticatorId: string };
+    for (const credential of credentials) await cdp.send("WebAuthn.addCredential", { authenticatorId, credential });
+    return { page, authenticatorId, send: (method, params) => cdp.send(method as never, params as never) };
+}
+
+async function keyCredentials(key: Key): Promise<Credential[]> {
+    return ((await key.send("WebAuthn.getCredentials", { authenticatorId: key.authenticatorId })) as { credentials: Credential[] }).credentials;
+}
+
+/** The key's label is asked for with window.prompt(): answer it. */
+function answerPrompts(page: Page): void {
+    page.on("dialog", dialog => void dialog.accept("e2e key").catch(() => undefined));
+}
+
+async function passwordStep(page: Page, username: string): Promise<void> {
+    await signIn(page, username, `${username}-e2e-Passw0rd`);
+}
+
+const stored: Record<string, Credential[]> = {};
+
+test("authenticator app set-up: the page that appears when an account needs a second step", async ({ page }) => {
+    await passwordStep(page, "setupme");
+    const card = krateoPage(page, "login-config-totp.ftl");
+    await expect(card).toBeVisible();
+    await shoot(page, "20-totp-setup");
+});
+
+test("security key: registering one", async ({ context, page }) => {
+    answerPrompts(page);
+    const key = await withKey(context, page);
+    await passwordStep(page, "keyme");
+    const card = krateoPage(page, "webauthn-register.ftl");
+    await expect(card).toBeVisible();
+    await shoot(page, "21-key-register");
+    await page.locator("#registerWebAuthn").click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+    stored.keyme = await keyCredentials(key);
+    expect(stored.keyme, "the virtual key holds the new credential").toHaveLength(1);
+});
+
+test("security key: signing in with it", async ({ context, page }) => {
+    await withKey(context, page, stored.keyme);
+    await passwordStep(page, "keyme");
+    const card = krateoPage(page, "webauthn-authenticate.ftl");
+    await expect(card).toBeVisible();
+    await shoot(page, "22-key-sign-in");
+    await page.locator("#authenticateWebAuthnButton").click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+});
+
+test("security key: no key at hand (the key does not know this account) leads somewhere", async ({ context, page }) => {
+    await withKey(context, page, []);
+    await passwordStep(page, "keyme");
+    await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
+    await page.locator("#authenticateWebAuthnButton").click();
+    const card = krateoPage(page, "webauthn-error.ftl");
+    await expect(card).toBeVisible();
+    await shoot(page, "23-key-error-sign-in");
+    // not a dead end: the page offers to try again
+    await expect(card.locator("#kc-try-again")).toBeVisible();
+});
+
+test("security key: registering the same key twice is an error that can be retried", async ({ context, page }) => {
+    answerPrompts(page);
+    await withKey(context, page, stored.keyme);
+    await passwordStep(page, "keyme");
+    await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
+    await page.locator("#authenticateWebAuthnButton").click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+    await page.goto(authUrl("&kc_action=webauthn-register"));
+    const register = krateoPage(page, "webauthn-register.ftl");
+    await expect(register).toBeVisible();
+    await shoot(page, "24-key-register-again");
+    await page.locator("#registerWebAuthn").click();
+    const card = krateoPage(page, "webauthn-error.ftl");
+    await expect(card).toBeVisible();
+    await shoot(page, "25-key-error-register");
+    await expect(card.locator("#kc-try-again")).toBeVisible();
+});
+
+test("a person with a code app and a key: the code page offers another way, and the choice page lists both", async ({ context, page }) => {
+    answerPrompts(page);
+    const key = await withKey(context, page);
+    await passwordStep(page, "bothme");
+    // first time: the code (the key is not registered yet), then the registration the account asks for
+    const code = krateoPage(page, "login-otp.ftl");
+    await expect(code).toBeVisible();
+    await code.locator("#otp").fill(totp(OTP_KEY));
+    await code.locator("#kc-login").click();
+    await expect(krateoPage(page, "webauthn-register.ftl")).toBeVisible();
+    await page.locator("#registerWebAuthn").click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+    stored.bothme = await keyCredentials(key);
+    expect(stored.bothme).toHaveLength(1);
+});
+
+test("code page with another way, the choice page, and the key page", async ({ context, page }) => {
+    await withKey(context, page, stored.bothme);
+    await passwordStep(page, "bothme");
+    const code = krateoPage(page, "login-otp.ftl");
+    await expect(code).toBeVisible();
+    await expect(code.getByText(/another way/i).first()).toBeVisible();
+    await shoot(page, "26-code-with-another-way");
+    await code.getByText(/another way/i).first().click();
+    const choose = krateoPage(page, "select-authenticator.ftl");
+    await expect(choose).toBeVisible();
+    await shoot(page, "27-choose-method");
+    await choose.locator("button, [role=button], a").filter({ hasText: /passkey|security key/i }).first().click();
+    await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
+    await shoot(page, "28-key-sign-in-after-choice");
+    await page.locator("#authenticateWebAuthnButton").click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+});
+
+test("no key at hand after choosing the key: the error page offers another way", async ({ context, page }) => {
+    await withKey(context, page, []);
+    await passwordStep(page, "bothme");
+    const code = krateoPage(page, "login-otp.ftl");
+    await expect(code).toBeVisible();
+    await code.getByText(/another way/i).first().click();
+    await krateoPage(page, "select-authenticator.ftl").locator("button, [role=button], a").filter({ hasText: /passkey|security key/i }).first().click();
+    await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
+    await page.locator("#authenticateWebAuthnButton").click();
+    const card = krateoPage(page, "webauthn-error.ftl");
+    await expect(card).toBeVisible();
+    await shoot(page, "29-key-error-with-another-way");
+    await expect(card.locator("#kc-try-again")).toBeVisible();
+    await expect(card.getByText(/another way/i).first()).toBeVisible();
+});
+
+test("removing a factor asks first", async ({ context, page }) => {
+    await withKey(context, page, stored.bothme);
+    await passwordStep(page, "bothme");
+    const code = krateoPage(page, "login-otp.ftl");
+    await expect(code).toBeVisible();
+    await code.locator("#otp").fill(totp(OTP_KEY, Date.now() + 30_000));
+    await code.locator("#kc-login").click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+
+    const token = await adminToken();
+    const id = await userId(token, "bothme");
+    const credentials = (await fetch(`${KC}/admin/realms/${REALM}/users/${id}/credentials`, { headers: { authorization: `Bearer ${token}` } }).then(r =>
+        r.json()
+    )) as { id: string; type: string }[];
+    const keyCredential = credentials.find(c => c.type === "webauthn");
+    expect(keyCredential, `a security key among ${JSON.stringify(credentials.map(c => c.type))}`).toBeDefined();
+
+    await page.goto(authUrl(`&kc_action=delete_credential:${keyCredential!.id}`));
+    const card = krateoPage(page, "delete-credential.ftl");
+    await expect(card).toBeVisible();
+    await shoot(page, "30-remove-factor");
+    await card.locator("#kc-decline").click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+    const after = (await fetch(`${KC}/admin/realms/${REALM}/users/${id}/credentials`, { headers: { authorization: `Bearer ${token}` } }).then(r =>
+        r.json()
+    )) as { type: string }[];
+    expect(after.map(c => c.type), "declining removed nothing").toContain("webauthn");
+});

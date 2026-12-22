@@ -25,6 +25,22 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
         throw new Error(`realm lookup: ${existing.status}`);
     }
 
+    // The browser flow's second step offers the code and the security key side by side (both ALTERNATIVE), which is what a person with both
+    // sees: the code page with "Try another way". Keycloak's default asks for the code only and has the key DISABLED.
+    const subflow = "Browser - Conditional 2FA";
+    const executionsUrl = `${KC}/admin/realms/${REALM}/authentication/flows/${encodeURIComponent(subflow)}/executions`;
+    const executions = (await fetch(executionsUrl, { headers: auth }).then(r => r.json())) as { providerId?: string; requirement: string; displayName?: string }[];
+    console.log(`flow "${subflow}": ${JSON.stringify(executions.map(e => [e.providerId, e.requirement]))}`);
+    for (const e of executions) {
+        if (e.providerId !== "auth-otp-form" && e.providerId !== "webauthn-authenticator") continue;
+        const updated = await fetch(executionsUrl, {
+            method: "PUT",
+            headers: { ...auth, "content-type": "application/json" },
+            body: JSON.stringify({ ...e, requirement: "ALTERNATIVE" })
+        });
+        if (!updated.ok) throw new Error(`flow ${subflow}, ${e.providerId}: ${updated.status} ${await updated.text()}`);
+    }
+
     const cleared = await fetch(`${MAILPIT}/api/v1/messages`, { method: "DELETE" });
     if (!cleared.ok) throw new Error(`mailpit clear: ${cleared.status}`);
 

@@ -155,6 +155,42 @@
             "requiredActions": ["CONFIGURE_TOTP"]
         },
         {
+            "username": "keyme",
+            "enabled": true,
+            "email": "keyme@example.com",
+            "emailVerified": true,
+            "firstName": "Kay",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "keyme-e2e-Passw0rd"
+                }
+            ],
+            "requiredActions": ["webauthn-register"]
+        },
+        {
+            "username": "bothme",
+            "enabled": true,
+            "email": "bothme@example.com",
+            "emailVerified": true,
+            "firstName": "Bo",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "bothme-e2e-Passw0rd"
+                },
+                {
+                    "type": "otp",
+                    "userLabel": "e2e authenticator",
+                    "secretData": "{\"value\":\"e2e-otp-secret-0123456789\"}",
+                    "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+                }
+            ],
+            "requiredActions": ["webauthn-register"]
+        },
+        {
             "username": "selectme",
             "enabled": true,
             "email": "selectme@example.com",
