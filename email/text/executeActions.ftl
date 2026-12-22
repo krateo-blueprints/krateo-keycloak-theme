@@ -3,6 +3,8 @@
 <#assign actions = requiredActions![]>
 <#assign verify = actions?seq_contains("VERIFY_EMAIL")>
 <#assign setPassword = actions?seq_contains("UPDATE_PASSWORD")>
+<#-- An authenticator app to set up as well: one added sentence, and the button says it is the whole set-up. -->
+<#assign totp = actions?seq_contains("CONFIGURE_TOTP") && (verify || setPassword)>
 <#assign variant = (verify && setPassword)?then("Both", verify?then("Verify", setPassword?then("Password", "Other")))>
 <#assign first = ((user.firstName)!"")?trim>
 <#assign installation = "">
@@ -14,15 +16,15 @@
   </#if>
 </#if>
 <#assign who = installation?has_content?then(installation, "Krateo PlatformOps")>
-<#if variant == "Other">${msg("krateoActionsOtherTitle")}<#else>${msg("krateoActionsApprovedTitle")}</#if>
+<#if variant == "Other">${msg("krateoActionsOtherTitle")}<#else>${msg("krateoActionsTitle")}</#if>
 
 <#if first?has_content>${msg("krateoGreetingNamed", first)}<#else>${msg("krateoGreeting")}</#if>
 
-<#if variant == "Other">${msg("krateoActionsOtherBody", who, requiredActionsText)}<#else>${msg("krateoActions${variant}Body", who)}</#if>
+<#if variant == "Other">${msg("krateoActionsOtherBody", who, requiredActionsText)}<#else>${msg("krateoActions${variant}Body", who)}<#if totp> ${msg("krateoActionsTotpExtra")}</#if></#if>
 
 ${msg("krateoAccount", user.username)}
 
-${msg("krateoActions${variant}Button")}: ${link}
+${msg(totp?then("krateoActionsSetupButton", "krateoActions${variant}Button"))}: ${link}
 
 ${msg("krateoExpiresIn", linkExpirationFormatter(linkExpiration))}
 

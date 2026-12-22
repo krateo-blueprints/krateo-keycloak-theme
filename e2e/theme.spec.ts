@@ -203,6 +203,33 @@ test("step-up popup: window.opener survives Keycloak's pages, and the popup can 
     await closed;
 });
 
+test("execute actions with an authenticator app as well: the same mail, one sentence longer, and a button that fits", async ({ page }) => {
+    const token = await adminToken();
+    const id = await userId(token, "selectme");
+    const sent = await fetch(
+        `${KC}/admin/realms/${REALM}/users/${id}/execute-actions-email?client_id=portal&redirect_uri=${encodeURIComponent(CALLBACK)}&lifespan=259200`,
+        {
+            method: "PUT",
+            headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+            body: JSON.stringify(["VERIFY_EMAIL", "UPDATE_PASSWORD", "CONFIGURE_TOTP"])
+        }
+    );
+    expect(sent.status).toBe(204);
+
+    const mail = await mailTo("selectme@example.com", "Finish setting up your Krateo account");
+    expectKrateoMail(mail);
+    const body = "Your account on Krateo PlatformOps is ready. Confirm this email address and choose a password to finish setting it up.";
+    const extra = "You will also set up an authenticator app, so have your phone at hand.";
+    for (const part of [mail.HTML, mail.Text]) {
+        expect(part).toContain(body);
+        expect(part).toContain(extra);
+        expect(part).toContain("Set up your account");
+    }
+    expect(mail.HTML).not.toContain("Verify email and set password");
+    expectAccountLine(mail, "selectme");
+    await shootMail(page, "08b-actions-with-app", mail);
+});
+
 test("password reset: the email, then the set-password page", async ({ page }) => {
     await page.goto(authUrl());
     await page.getByRole("link", { name: "Forgot password?" }).click();
@@ -253,9 +280,12 @@ test("approval email (execute actions): verify the address and set a password", 
 
     const mail = await mailTo("newcomer@example.com", "Finish setting up your Krateo account");
     expectKrateoMail(mail);
-    expect(mail.HTML).toContain("Your account is approved");
-    expect(mail.HTML).toContain("account on Krateo PlatformOps was approved");
+    expect(mail.HTML).toContain("Set up your account");
+    expect(mail.HTML).toContain("Your account on Krateo PlatformOps is ready.");
     expect(mail.HTML).toContain("Verify email and set password");
+    expect(mail.HTML).not.toContain("authenticator app");
+    expect(mail.HTML).not.toContain("approved");
+    expect(mail.Text).toContain("If you were not expecting this, ignore this email: nothing happens until the link is used.");
     expect(mail.HTML).toContain("3 days");
     expectAccountLine(mail, "newcomer");
     await shootMail(page, "08a-actions", mail);
