@@ -18,8 +18,8 @@ portal's step-up popup lands on), `login-update-password.ftl`, `logout-confirm.f
 `login-reset-password.ftl`, `error.ftl`, `info.ftl` and `login-verify-email.ftl`. Every other page is
 Keycloakify's default page, inside the same frame: the band, the card and the heading.
 
-The email theme sends three emails: the one after an account request is approved (Keycloak's *execute actions*:
-verify the address, set a password), the password reset, and the address confirmation. Each has an HTML and a
+The email theme sends three emails: the one that sets up an account (Keycloak's *execute actions*:
+verify the address, set a password, and, when asked, set up an authenticator app), the password reset, and the address confirmation. Each has an HTML and a
 plain-text part.
 
 ## Shape of the card
