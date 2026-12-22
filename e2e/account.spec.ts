@@ -159,6 +159,79 @@ test("buttons inside PatternFly's light-ground containers keep the brand colour"
     }
 });
 
+/**
+ * Every colour drawn inside the side menu, in a form comparable with getComputedStyle, that is not one of the colours
+ * tokens.css defines. Read in the page: the --krateo-* names come from the served tokens.css itself, each resolved by
+ * the browser, so the allowed set is exactly what the theme ships. Drawn means: a visible element or a rendered
+ * ::before/::after, its text, background, fill, and every border or outline that has a width.
+ */
+const offTokenColours = (page: Page) =>
+    page.evaluate(() => {
+        const sheet = [...document.styleSheets].find(s => s.href?.endsWith("/css/tokens.css"));
+        if (!sheet) return { scanned: 0, allowed: 0, off: ["tokens.css is not loaded"] };
+        const names = new Set<string>();
+        for (const rule of sheet.cssRules) for (const m of rule.cssText.matchAll(/--(krateo-[\w-]+)\s*:/g)) names.add(m[1]!);
+        const probe = document.createElement("div");
+        document.body.append(probe);
+        const allowed = new Set(["rgba(0, 0, 0, 0)", "none", "currentcolor"]);
+        for (const name of names) {
+            probe.style.setProperty("color", `var(--${name})`);
+            allowed.add(getComputedStyle(probe).color);
+        }
+        probe.remove();
+        const sidebar = document.querySelector(".pf-v5-c-page__sidebar");
+        if (!sidebar) return { scanned: 0, allowed: allowed.size, off: ["no side menu"] };
+        const describe = (el: Element) => el.tagName.toLowerCase() + [...el.classList].map(c => "." + c).join("");
+        const off: string[] = [];
+        let scanned = 0;
+        for (const el of [sidebar, ...sidebar.querySelectorAll("*")]) {
+            if (!el.checkVisibility()) continue;
+            scanned++;
+            for (const pseudo of [null, "::before", "::after"] as const) {
+                const cs = getComputedStyle(el, pseudo);
+                if (pseudo && (cs.content === "none" || cs.content === "normal")) continue;
+                const props = ["color", "background-color"];
+                if (el instanceof SVGElement) props.push("fill");
+                for (const side of ["top", "right", "bottom", "left"]) {
+                    if (parseFloat(cs.getPropertyValue(`border-${side}-width`)) > 0 && cs.getPropertyValue(`border-${side}-style`) !== "none") {
+                        props.push(`border-${side}-color`);
+                    }
+                }
+                if (cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0) props.push("outline-color");
+                for (const prop of props) {
+                    const value = cs.getPropertyValue(prop);
+                    if (!allowed.has(value)) off.push(`${describe(el)}${pseudo ?? ""} ${prop}: ${value}`);
+                }
+            }
+        }
+        return { scanned, allowed: allowed.size, off };
+    });
+
+// Asked for by the repo owner after a second, blue current-entry bar showed on sub-menu entries: the side menu draws
+// nothing but the theme's colours. Read on Signing in, so a sub-menu entry is the current one.
+test("every colour the side menu draws comes from tokens.css", async ({ page }) => {
+    await signInToAccount(page);
+    await page.goto(ACCOUNT + "account-security/signing-in");
+    // Control: the case that showed the defect is on screen, a current entry inside the sub-menu.
+    await expect(page.locator(".pf-v5-c-page__sidebar .pf-v5-c-nav__subnav .pf-v5-c-nav__link.pf-m-current")).toBeVisible();
+    for (const scheme of ["light", "dark"] as const) {
+        await setScheme(page, scheme);
+        // Polled: the sidebar fades between modes, and mid-fade colours are neither mode's.
+        await expect.poll(async () => (await offTokenColours(page)).off, { message: `${scheme}: colours not from tokens.css` }).toEqual([]);
+        const { scanned, allowed } = await offTokenColours(page);
+        expect(scanned, "control: the scan saw the menu").toBeGreaterThan(10);
+        expect(allowed, "control: the colours were read from tokens.css").toBeGreaterThan(10);
+    }
+    // Positive control: a colour that is not a token, put in the menu, is reported, so an empty list is a finding.
+    await page.locator(".pf-v5-c-page__sidebar .pf-v5-c-nav").evaluate(nav => {
+        const s = document.createElement("span");
+        s.textContent = "control";
+        s.style.color = "rgb(1, 2, 3)";
+        nav.append(s);
+    });
+    expect((await offTokenColours(page)).off).toContain("span color: rgb(1, 2, 3)");
+});
+
 test("Groups and Resources are not offered", async ({ page }) => {
     await signInToAccount(page);
     const nav = page.locator(".pf-v5-c-page__sidebar .pf-v5-c-nav");

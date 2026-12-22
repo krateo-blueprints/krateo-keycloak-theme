@@ -104,14 +104,26 @@ body {
 .pf-v5-c-page__sidebar {
     --pf-v5-c-page__sidebar--BackgroundColor: var(--krateo-nav-bg);
     background-color: var(--krateo-nav-bg);
+    color: var(--krateo-nav-item);
+}
+
+/* The portal's menu has no separators. PatternFly draws one under an expandable group on the item's ::before, in a
+ * grey that is not a token, so it is removed rather than given a colour the portal does not have. */
+.pf-v5-c-page__sidebar .pf-v5-c-nav__item::before {
+    content: none;
 }
 
 .pf-v5-c-page__sidebar .pf-v5-c-nav {
     --pf-v5-c-nav--BackgroundColor: var(--krateo-nav-bg);
     --pf-v5-c-nav__link--before--BorderColor: transparent;
-    --pf-v5-c-nav__link--after--BorderColor: transparent;
-    --pf-v5-c-nav__link--m-current--after--BorderColor: transparent;
     background-color: var(--krateo-nav-bg);
+}
+
+/* One current-entry bar, the portal's, drawn on the link below. PatternFly draws its own on the link's ::after, from
+ * separate variable sets for top-level and sub-menu links and for each state, so turning its colours transparent one
+ * set at a time left a second, blue bar beside ours on sub-menu entries. The pseudo-element is removed instead. */
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link::after {
+    content: none;
 }
 
 .pf-v5-c-page__sidebar .pf-v5-c-nav__link {
