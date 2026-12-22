@@ -7,8 +7,15 @@ import { modeView } from "./view";
 /**
  * The account theme is NATIVE: a `theme.properties` with `parent=keycloak.v3` that adds only stylesheets, a logo,
  * a favicon and a title. Keycloak keeps its own account console, its behaviour and its dark-mode switch (it sets
- * `pf-v5-theme-dark` on <html> from prefers-color-scheme). Keycloakify copies a `src/account/` that holds a
- * theme.properties into the one jar unchanged, whatever `accountThemeImplementation` says.
+ * `pf-v5-theme-dark` on <html> from prefers-color-scheme).
+ *
+ * IT IS NOT IN THE JAR, and the reason is Keycloakify's, not ours. Keycloakify 11.16.4 (and 11.16.7, the latest
+ * when this was written) treats a `src/account/` holding a theme.properties as native, but generateResources
+ * computes `isSpa` for every theme type before it looks at nativeness, and for `account` that calls
+ * getAccountThemeType(), which asserts a React implementation: the build stops at "Wrong assertion encountered".
+ * So the theme is written to dist_account/krateo/account and the Dockerfile copies it into
+ * /opt/keycloak/themes/krateo/account, where Keycloak's folder theme provider serves it next to the jar's login
+ * and email types of the same theme name.
  *
  * Everything that is a value is generated here from the tokens: the stylesheet in account/ names only variables.
  */
@@ -103,14 +110,14 @@ export function bundleFonts(nodeModules: string, fontsDir: string): string {
 }
 
 /**
- * Writes src/account/ from account/: the hand-written files as they are, plus the generated tokens.css and fonts.css
+ * Writes dist_account/krateo/account/ from account/: the hand-written files as they are, plus the generated tokens.css and fonts.css
  * and the logos. logo.png is the dark-ink logo for the light top bar; logo-on-dark.svg is the portal's own logo,
  * drawn for a dark ground, which the stylesheet swaps in under dark mode.
  */
 export function writeAccountTheme(params: { repoRoot: string; tokens: Tokens; logosDir: string }): void {
     const { repoRoot, tokens, logosDir } = params;
     const src = join(repoRoot, "account");
-    const out = join(repoRoot, "src", "account");
+    const out = join(repoRoot, "dist_account", "krateo", "account");
     rmSync(out, { recursive: true, force: true });
     if (!existsSync(join(src, "theme.properties"))) throw new Error("account/theme.properties is missing");
     cpSync(src, out, { recursive: true });

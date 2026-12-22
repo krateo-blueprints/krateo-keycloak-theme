@@ -5,7 +5,8 @@
  *   src/generated/tokens.css    CSS custom properties, light in :root and dark under prefers-color-scheme
  *   src/generated/*.svg         the logos
  *   src/email/                  the native email theme: email/ with its {{token}} holes filled, light only
- *   src/account/                the native account theme: account/ plus its generated tokens.css, fonts and logos
+ *   dist_account/krateo/account the native account theme: account/ plus its generated tokens.css, fonts and logos
+ *                               (copied into the image by the Dockerfile; see scripts/lib/account.ts for why not the jar)
  *
  * Default: the pinned, checksum-verified files in tokens/. `--tokens FILE --logos DIR` builds from
  * other files and marks the output unpinned (the e2e uses the test fixture this way; a release never).

@@ -40,5 +40,8 @@ test("the hand-written stylesheet names only variables tokens.css defines", () =
     const defined = new Set([...renderAccountTokensCss(fixture).matchAll(/--(krateo-[\w-]+):/g)].map(m => m[1]));
     const used = new Set([...sheet.matchAll(/var\(--(krateo-[\w-]+)\)/g)].map(m => m[1]));
     assert.ok(used.size > 0, "control: the stylesheet uses krateo variables");
-    assert.deepEqual([...used].filter(v => !defined.has(v)), []);
+    assert.deepEqual(
+        [...used].filter(v => !defined.has(v)),
+        []
+    );
 });

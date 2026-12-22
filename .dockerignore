@@ -2,3 +2,4 @@
 !Dockerfile
 !image/build-options
 !dist_keycloak/*.jar
+!dist_account/**

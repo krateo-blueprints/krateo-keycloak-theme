@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 import { KC, REALM } from "./env";
@@ -7,7 +7,7 @@ import { krateoPage } from "./helpers";
 
 /**
  * The account theme: Keycloak's own account console (keycloak.v3) with the portal's look. Nothing here tests
- * Keycloak's pages or behaviour, only that the theme is in the jar, served by the image, applied, and follows
+ * Keycloak's pages or behaviour, only that the theme ships in the image, is served by it, applied, and follows
  * Keycloak's own dark-mode switch with the token values of each mode.
  */
 test.describe.configure({ mode: "serial" });
@@ -45,27 +45,34 @@ async function setScheme(page: Page, scheme: "light" | "dark"): Promise<void> {
 }
 
 const style = (page: Page, selector: string, property: string): Promise<string> =>
-    page.locator(selector).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
+    page
+        .locator(selector)
+        .first()
+        .evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
 
-test("the account theme is in the one jar", () => {
+// The account theme ships as a folder theme in the image, not in the jar: Keycloakify 11.16 stops at an assertion when
+// src/account/ is native (see scripts/lib/account.ts). This holds both halves, so the day Keycloakify can build it, this
+// fails and says to move it into the jar.
+test("the account theme ships as a folder theme in the image, not in the jar", () => {
     const entries = execFileSync("unzip", ["-Z1", "dist_keycloak/krateo-keycloak-theme.jar"], { encoding: "utf8" }).split("\n");
-    // Positive control: the login theme is in the same jar, so an empty listing cannot pass the checks below.
+    // Positive control: the login theme is in the same jar, so an empty listing cannot pass the check below.
     expect(entries).toContain("theme/krateo/login/theme.properties");
+    expect(
+        entries.filter(e => e.startsWith("theme/krateo/account/")),
+        "no account type in the jar"
+    ).toEqual([]);
     for (const file of [
-        "theme/krateo/account/theme.properties",
-        "theme/krateo/account/resources/css/krateo-account.css",
-        "theme/krateo/account/resources/css/tokens.css",
-        "theme/krateo/account/resources/css/fonts.css",
-        "theme/krateo/account/resources/img/logo.png",
-        "theme/krateo/account/resources/img/logo-on-dark.svg",
-        "theme/krateo/account/resources/img/favicon.svg"
+        "theme.properties",
+        "resources/css/krateo-account.css",
+        "resources/css/tokens.css",
+        "resources/css/fonts.css",
+        "resources/img/logo.png",
+        "resources/img/logo-on-dark.svg",
+        "resources/img/favicon.svg"
     ]) {
-        expect(entries, file).toContain(file);
+        expect(existsSync(`dist_account/krateo/account/${file}`), `dist_account/krateo/account/${file}, which the Dockerfile copies`).toBe(true);
     }
-    const themes = JSON.parse(execFileSync("unzip", ["-p", "dist_keycloak/krateo-keycloak-theme.jar", "META-INF/keycloak-themes.json"], { encoding: "utf8" })) as {
-        themes: { name: string; types: string[] }[];
-    };
-    expect(themes.themes.find(t => t.name === "krateo")?.types).toContain("account");
+    expect(readFileSync("Dockerfile", "utf8")).toContain("COPY dist_account/krateo /opt/keycloak/themes/krateo");
 });
 
 test("the image serves the account page with the theme's title, favicon and stylesheets", async ({ request }) => {
@@ -89,7 +96,9 @@ test("the shell takes the token values of each mode, following Keycloak's own sw
         expect(await style(page, ".pf-v5-c-page__sidebar", "background-color"), `${scheme}: side menu`).toBe(
             rgb(tokens.semantic[scheme]["color-nav-background"]!)
         );
-        expect(await style(page, ".pf-v5-c-masthead", "background-color"), `${scheme}: top bar`).toBe(rgb(tokens.antd[scheme].components.Layout.headerBg));
+        expect(await style(page, ".pf-v5-c-masthead", "background-color"), `${scheme}: top bar`).toBe(
+            rgb(tokens.antd[scheme].components.Layout.headerBg)
+        );
     }
     await setScheme(page, "light");
     expect(await page.locator(".pf-v5-c-masthead .pf-v5-c-brand").first().getAttribute("src")).toMatch(/\/account\/krateo\/img\/logo\.png$/);

@@ -5,7 +5,7 @@ build_keycloak/
 # Generated from tokens/ by `npm run gen` (never edited by hand)
 src/generated/
 src/email/
-src/account/
+dist_account/
 public/keycloak-theme/
 # Playwright
 test-results/

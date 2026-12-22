@@ -8,7 +8,7 @@ import { test } from "node:test";
  * from tokens/tokens.json at build time. This is the guard that keeps a hand-copied value out.
  */
 const roots = ["src", "email", "account"];
-const skip = new Set(["generated", "email", "account", "kc.gen.tsx"]);
+const skip = new Set(["generated", "email", "kc.gen.tsx"]);
 const colour = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 
 function* files(dir: string, top = false): Generator<string> {

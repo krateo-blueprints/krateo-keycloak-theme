@@ -12,6 +12,9 @@ FROM quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c
 ARG THEME_JAR=dist_keycloak/krateo-keycloak-theme.jar
 
 COPY ${THEME_JAR} /opt/keycloak/providers/krateo-keycloak-theme.jar
+# The account theme ships as a folder theme, not in the jar: Keycloakify 11.16 cannot build a native account theme
+# (see scripts/lib/account.ts). Keycloak serves krateo/account from here and krateo/login and krateo/email from the jar.
+COPY dist_account/krateo /opt/keycloak/themes/krateo
 
 # The build-time options, one per line in image/build-options (comments and blank lines skipped).
 RUN --mount=type=bind,source=image/build-options,target=/tmp/build-options \
@@ -26,7 +29,7 @@ RUN --mount=type=bind,source=image/build-options,target=/tmp/build-options \
 
 ARG THEME_VERSION=unknown
 LABEL org.opencontainers.image.title="krateo-keycloak" \
-      org.opencontainers.image.description="Keycloak 26.8.3 with the Krateo login and email theme, built for the Keycloak Operator (start --optimized)" \
+      org.opencontainers.image.description="Keycloak 26.8.3 with the Krateo login, email and account theme, built for the Keycloak Operator (start --optimized)" \
       org.opencontainers.image.source="https://github.com/krateo-blueprints/krateo-keycloak-theme" \
       org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.version="${THEME_VERSION}"
