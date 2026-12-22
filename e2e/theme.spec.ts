@@ -7,6 +7,7 @@ import {
     adminToken,
     authUrl,
     expectAccountLine,
+    expectInsideCard,
     expectKrateoMail,
     krateoPage,
     linkIn,
@@ -196,10 +197,25 @@ test("one-time code in a plain tab: a small link back to the application, under 
     await expect(back).toHaveText("Back to Portal home");
     await expect(back).toHaveAttribute("href", home);
     await expect(back).toHaveClass(/krateo-link/);
-    const button = (await card.locator("#kc-login").boundingBox())!;
-    const link = (await back.boundingBox())!;
-    expect(link.y, "the link is under the Verify button").toBeGreaterThan(button.y + button.height);
-    expect(link.height, "and smaller than a button").toBeLessThan(button.height);
+    // the person has no other way, so the hint does not promise one
+    await expect(card.getByText("Lost your authenticator app? Ask an administrator to reset it.", { exact: true })).toBeVisible();
+    await expect(card.locator("#try-another-way")).toHaveCount(0);
+    for (const size of [
+        { width: 1280, height: 800 },
+        { width: 520, height: 680 }
+    ]) {
+        await page.setViewportSize(size);
+        const button = (await card.locator("#kc-login").boundingBox())!;
+        const hint = (await card.getByText("Lost your authenticator app?").boundingBox())!;
+        const link = (await back.boundingBox())!;
+        const frame = (await page.locator('[data-krateo="card"]').boundingBox())!;
+        const where = `${size.width}x${size.height}`;
+        expect(link.y, `${where}: the link is under the Verify button`).toBeGreaterThan(button.y + button.height);
+        expect(link.y, `${where}: and under the hint`).toBeGreaterThan(hint.y + hint.height);
+        expect(link.height, `${where}: and smaller than a button`).toBeLessThan(button.height);
+        expect(link.y + link.height, `${where}: and its lower edge is inside the card`).toBeLessThanOrEqual(frame.y + frame.height);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
     await shoot(page, "04b-otp-back");
     await back.click();
     await expect(page).toHaveURL(home);
@@ -257,6 +273,15 @@ test("step-up popup: window.opener survives Keycloak's pages, and the popup can 
     await expect(cancel).toBeVisible();
     // the client has an address, and still no link back: it would take the popup away from the page that waits for it
     await expect(popup.locator('[data-krateo="back-to-client"]')).toHaveCount(0);
+    // and the cancel link is the last line inside the card, at the popup's size and at a wide window
+    for (const size of [
+        { width: 520, height: 680 },
+        { width: 1280, height: 800 }
+    ]) {
+        await popup.setViewportSize(size);
+        await expectInsideCard(popup, cancel.getByRole("link"), `popup ${size.width}x${size.height}`);
+    }
+    await popup.setViewportSize({ width: 520, height: 680 });
     await shoot(popup, "05-otp-popup");
     const closed = popup.waitForEvent("close");
     await cancel.getByRole("link").click();

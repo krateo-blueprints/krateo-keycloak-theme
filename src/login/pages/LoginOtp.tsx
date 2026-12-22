@@ -14,7 +14,7 @@ import { Field, SubmitButton, TextInput } from "../ui/fields";
  */
 export default function LoginOtp(props: PageProps<Extract<KcContext, { pageId: "login-otp.ftl" }>, I18n>) {
     const { kcContext, i18n, doUseDefaultCss, Template, classes } = props;
-    const { otpLogin, url, messagesPerField } = kcContext;
+    const { otpLogin, url, messagesPerField, auth } = kcContext;
     const { msg, msgStr } = i18n;
     const [submitting, setSubmitting] = useState(false);
     const failed = messagesPerField.existsError("totp");
@@ -53,7 +53,7 @@ export default function LoginOtp(props: PageProps<Extract<KcContext, { pageId: "
                     />
                 </Field>
                 <SubmitButton id="kc-login" name="login" label={msgStr("krateoOtpVerify")} loading={submitting} />
-                <p className="krateo-small krateo-small--start">{msg("krateoOtpLost")}</p>
+                <p className="krateo-small krateo-small--start">{msg(auth?.showTryAnotherWayLink ? "krateoOtpLost" : "krateoOtpLostNoOther")}</p>
             </form>
         </Template>
     );

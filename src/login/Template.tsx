@@ -133,6 +133,12 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                                 </p>
                             </form>
                         )}
+                        {kcContext.pageId === "login-otp.ftl" && (
+                            <>
+                                <PopupCancel i18n={i18n} />
+                                <BackToClient i18n={i18n} client={kcContext.client} />
+                            </>
+                        )}
                         {socialProvidersNode}
                         {displayInfo && (
                             <div className="krateo-small" id="kc-info">
@@ -142,12 +148,6 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     </div>
                 </div>
             </div>
-            {kcContext.pageId === "login-otp.ftl" && (
-                <>
-                    <PopupCancel i18n={i18n} />
-                    <BackToClient i18n={i18n} client={kcContext.client} />
-                </>
-            )}
             {enabledLanguages.length > 1 && (
                 <nav className="krateo-locales" id="kc-locale" aria-label={msgStr("languages")}>
                     {enabledLanguages.map(({ languageTag, label, href }) => (

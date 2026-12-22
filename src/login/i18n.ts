@@ -113,7 +113,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             deleteCredentialTitle: "Remove {0}",
             deleteCredentialMessage: "Do you want to remove {0}? You will no longer be able to use it to sign in.",
             doConfirmDelete: "Remove",
-            krateoOtpLost: "Lost your authenticator app? Use another way if one is shown, or ask an administrator to reset it.",
+            krateoOtpLost: "Lost your authenticator app? Use another way, or ask an administrator to reset it.",
+            krateoOtpLostNoOther: "Lost your authenticator app? Ask an administrator to reset it.",
             krateoKeyHintAuthenticate:
                 "Connect your security key and touch it when it asks. No key at hand? Use another way if one is offered, or ask an administrator.",
             krateoKeyHintRegister:

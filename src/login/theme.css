@@ -263,11 +263,6 @@ body {
     margin: 16px 0 0;
 }
 
-.krateo-below {
-    margin: auto 0 0;
-    padding-top: 16px;
-}
-
 /* The step-up popup (520 x 680) and anything narrower: no 64px gap above the card. */
 @media (width <= 560px) {
     .krateo-page {

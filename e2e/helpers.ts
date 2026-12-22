@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { ADMIN, CALLBACK, KC, MAILPIT, REALM } from "./env";
 
 export const authUrl = (extra = "", clientId = "portal"): string =>
@@ -22,6 +22,15 @@ export async function signIn(page: Page, username: string, password: string): Pr
     await page.locator("#username").fill(username);
     await page.locator("#password").fill(password);
     await page.locator("#kc-login").click();
+}
+
+/** The link's lower edge is inside the card's box, and (the popup case) inside the window, so nothing has to be scrolled to. */
+export async function expectInsideCard(page: Page, link: Locator, where: string): Promise<void> {
+    const frame = (await page.locator('[data-krateo="card"]').boundingBox())!;
+    const box = (await link.boundingBox())!;
+    expect(box.y + box.height, `${where}: the link's lower edge is inside the card`).toBeLessThanOrEqual(frame.y + frame.height);
+    const view = page.viewportSize()!;
+    expect(box.y + box.height, `${where}: and inside the window, with no scrolling`).toBeLessThanOrEqual(view.height);
 }
 
 // ---- screenshots ---------------------------------------------------------------------------------

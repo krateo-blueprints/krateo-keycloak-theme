@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type BrowserContext, type Locator, type Page } from "@playwright/test";
 
 import { CALLBACK, KC, REALM } from "./env";
-import { adminToken, authUrl, krateoPage, shoot, signIn, userId } from "./helpers";
+import { adminToken, authUrl, expectInsideCard, krateoPage, shoot, signIn, userId } from "./helpers";
 import { totp } from "./totp";
 
 // The second-factor pages: the code app's set-up, the security key's registration, sign-in and error, "Try another way", and removing a factor.
@@ -199,6 +199,8 @@ test("code page with another way, the choice page, and the key page", async ({ c
     const code = krateoPage(page, "login-otp.ftl");
     await expect(code).toBeVisible();
     await expect(anotherWay(code)).toBeVisible();
+    // a person with another way is told so
+    await expect(code.getByText("Use another way, or ask an administrator to reset it.")).toBeVisible();
     await shoot(page, "26-code-with-another-way");
     await anotherWay(code).click();
     const choose = krateoPage(page, "select-authenticator.ftl");
@@ -210,6 +212,34 @@ test("code page with another way, the choice page, and the key page", async ({ c
     await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
     stored.bothme = await keyCredentials(key);
+});
+
+// The tallest case of the step-up popup (520x680): a person with another way, and the refusal of a wrong code above it. The cancel link must still
+// be inside the card and inside the window, with nothing to scroll to.
+test("step-up popup, the tallest case: a wrong code and another way, and the cancel link still in view", async ({ context }) => {
+    const opener = await context.newPage();
+    await opener.goto("about:blank");
+    const [popup] = await Promise.all([
+        opener.waitForEvent("popup"),
+        opener.evaluate((url: string) => void window.open(url, "stepup", "popup,width=520,height=680"), authUrl("", "portal-home"))
+    ]);
+    await popup.setViewportSize({ width: 520, height: 680 });
+    await popup.locator("#username").fill("bothme");
+    await popup.locator("#password").fill("bothme-e2e-Passw0rd");
+    await popup.locator("#kc-login").click();
+    const code = krateoPage(popup, "login-otp.ftl");
+    await expect(code).toBeVisible();
+    await code.locator("#otp").fill(totp(OTP_KEY, Date.now() + 7_200_000));
+    await code.locator("#kc-login").click();
+    await expect(code.getByText(/didn.t work/i).first()).toBeVisible();
+    await expect(anotherWay(code)).toBeVisible();
+    const cancel = code.locator('[data-krateo="popup-cancel"]');
+    await expect(cancel).toBeVisible();
+    await expectInsideCard(popup, cancel.getByRole("link"), "popup 520x680, wrong code and another way");
+    await shoot(popup, "30-otp-popup-tallest");
+    const closed = popup.waitForEvent("close");
+    await cancel.getByRole("link").click();
+    await closed;
 });
 
 test("no key at hand after choosing the key: the error page offers another way", async ({ context, page }) => {
