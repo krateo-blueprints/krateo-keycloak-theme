@@ -16,7 +16,13 @@ export default function WebauthnRegister(props: PageProps<Extract<KcContext, { p
     useScript({ authButtonId, kcContext, i18n });
 
     return (
-        <Template kcContext={kcContext} i18n={i18n} doUseDefaultCss={doUseDefaultCss} classes={classes} headerNode={msg("webauthn-registration-title")}>
+        <Template
+            kcContext={kcContext}
+            i18n={i18n}
+            doUseDefaultCss={doUseDefaultCss}
+            classes={classes}
+            headerNode={msg("webauthn-registration-title")}
+        >
             <form id="register" className="krateo-form" action={url.loginAction} method="post">
                 <input type="hidden" id="clientDataJSON" name="clientDataJSON" />
                 <input type="hidden" id="attestationObject" name="attestationObject" />

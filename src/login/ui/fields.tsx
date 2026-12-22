@@ -56,7 +56,14 @@ export function useSubmitting() {
 }
 
 /** The secondary button of a form: full width, 32px, under the primary one. `name` and `value` post with the form (Keycloak's "cancel-aia"). */
-export function SecondaryButton(props: { label: string; id?: string; name?: string; value?: string; htmlType?: "submit" | "button"; onClick?: () => void }) {
+export function SecondaryButton(props: {
+    label: string;
+    id?: string;
+    name?: string;
+    value?: string;
+    htmlType?: "submit" | "button";
+    onClick?: () => void;
+}) {
     const { label, id, name, value, htmlType = "submit", onClick } = props;
     return (
         <Button htmlType={htmlType} block id={id} name={name} value={value} onClick={onClick} style={{ marginTop: 8 }}>
