@@ -121,6 +121,11 @@ test("the shell takes the token values of each mode, following Keycloak's own sw
         await expect
             .poll(() => style(page, ".pf-v5-c-masthead .pf-v5-c-toolbar", "background-color"), { message: `${scheme}: toolbar` })
             .toBe("rgba(0, 0, 0, 0)");
+        // The menu toggle is a plain button, which PatternFly sets on-dark again inside the bar.
+        const secondary = await resolve(page, "color", "var(--krateo-text-secondary)");
+        await expect
+            .poll(() => style(page, ".pf-v5-c-masthead__toggle .pf-v5-c-button", "color"), { message: `${scheme}: menu toggle` })
+            .toBe(secondary);
         const text = await resolve(page, "color", "var(--krateo-text)");
         await expect.poll(() => style(page, ".pf-v5-c-masthead .pf-v5-c-menu-toggle", "color"), { message: `${scheme}: user menu text` }).toBe(text);
         // The dark theme draws primary buttons from other variables than the light one; Save must be the brand colour.

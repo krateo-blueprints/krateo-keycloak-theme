@@ -61,9 +61,13 @@ body {
 /* ---- top bar: the portal's header, not coloured, with a hairline below ------------------------------------------ */
 /* PatternFly draws the masthead as a dark-ground container in both modes: it resets the global text, border,
  * link and background colours inside it to their on-dark values. The portal's bar is the page's own ground, so
- * those are set back to the mode's tokens here, in light and (outranking the dark theme) in dark. */
+ * those are set back to the mode's tokens here, in light and (outranking the dark theme) in dark. It applies the
+ * same context again on every plain button in the bar (.pf-v5-c-masthead .pf-v5-c-button.pf-m-plain, 0,3,0), which
+ * left the menu toggle in the on-dark grey on the light bar, so those buttons are listed with a :root that outranks it. */
 .pf-v5-c-masthead,
-:root.pf-v5-theme-dark .pf-v5-c-masthead {
+:root.pf-v5-theme-dark .pf-v5-c-masthead,
+:root .pf-v5-c-masthead .pf-v5-c-button.pf-m-plain,
+:root.pf-v5-theme-dark .pf-v5-c-masthead .pf-v5-c-button.pf-m-plain {
     --pf-v5-global--Color--100: var(--krateo-text);
     --pf-v5-global--Color--200: var(--krateo-text-secondary);
     --pf-v5-global--BorderColor--100: var(--krateo-border);
