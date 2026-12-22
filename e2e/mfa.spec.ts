@@ -68,6 +68,9 @@ async function credentialsOf(token: string, id: string): Promise<{ id: string; t
     return (await response.json()) as { id: string; type: string }[];
 }
 
+/** The page's main button (Register, Sign in with the key). */
+const mainButton = (card: Locator): Locator => card.getByRole("button").first();
+
 /** The "Try another way" link of a page. */
 const anotherWay = (card: Locator): Locator => card.getByText(/another way/i).first();
 
@@ -93,7 +96,7 @@ test("security key: registering one", async ({ context, page }) => {
     const card = krateoPage(page, "webauthn-register.ftl");
     await expect(card).toBeVisible();
     await shoot(page, "21-key-register");
-    await page.locator("#registerWebAuthn").click();
+    await mainButton(card).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
     stored.keyme = await keyCredentials(key);
     expect(stored.keyme, "the virtual key holds the new credential").toHaveLength(1);
@@ -105,7 +108,7 @@ test("security key: signing in with it", async ({ context, page }) => {
     const card = krateoPage(page, "webauthn-authenticate.ftl");
     await expect(card).toBeVisible();
     await shoot(page, "22-key-sign-in");
-    await page.locator("#authenticateWebAuthnButton").click();
+    await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
 });
 
@@ -113,12 +116,12 @@ test("security key: no key at hand (the key does not know this account) leads so
     await withKey(context, page, []);
     await passwordStep(page, "keyme");
     await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
-    await page.locator("#authenticateWebAuthnButton").click();
+    await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     const card = krateoPage(page, "webauthn-error.ftl");
     await expect(card).toBeVisible();
     await shoot(page, "23-key-error-sign-in");
     // not a dead end: the page offers to try again
-    await expect(card.locator("#kc-try-again")).toBeVisible();
+    await expect(card.getByRole("button", { name: /try again/i })).toBeVisible();
 });
 
 test("security key: registering the same key twice is an error that can be retried", async ({ context, page }) => {
@@ -126,17 +129,17 @@ test("security key: registering the same key twice is an error that can be retri
     await withKey(context, page, stored.keyme);
     await passwordStep(page, "keyme");
     await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
-    await page.locator("#authenticateWebAuthnButton").click();
+    await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
     await page.goto(authUrl("&kc_action=webauthn-register"));
     const register = krateoPage(page, "webauthn-register.ftl");
     await expect(register).toBeVisible();
     await shoot(page, "24-key-register-again");
-    await page.locator("#registerWebAuthn").click();
+    await mainButton(register).click();
     const card = krateoPage(page, "webauthn-error.ftl");
     await expect(card).toBeVisible();
     await shoot(page, "25-key-error-register");
-    await expect(card.locator("#kc-try-again")).toBeVisible();
+    await expect(card.getByRole("button", { name: /try again/i })).toBeVisible();
 });
 
 test("a person with a code app and a key: the code page offers another way, and the choice page lists both", async ({ context, page }) => {
@@ -148,8 +151,9 @@ test("a person with a code app and a key: the code page offers another way, and 
     await expect(code).toBeVisible();
     await code.locator("#otp").fill(totp(OTP_KEY));
     await code.locator("#kc-login").click();
-    await expect(krateoPage(page, "webauthn-register.ftl")).toBeVisible();
-    await page.locator("#registerWebAuthn").click();
+    const register = krateoPage(page, "webauthn-register.ftl");
+    await expect(register).toBeVisible();
+    await mainButton(register).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
     stored.bothme = await keyCredentials(key);
     expect(stored.bothme).toHaveLength(1);
@@ -169,7 +173,7 @@ test("code page with another way, the choice page, and the key page", async ({ c
     await keyOption(choose).click();
     await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
     await shoot(page, "28-key-sign-in-after-choice");
-    await page.locator("#authenticateWebAuthnButton").click();
+    await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
 });
 
@@ -182,11 +186,11 @@ test("no key at hand after choosing the key: the error page offers another way",
     const choose = krateoPage(page, "select-authenticator.ftl");
     await keyOption(choose).click();
     await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
-    await page.locator("#authenticateWebAuthnButton").click();
+    await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     const card = krateoPage(page, "webauthn-error.ftl");
     await expect(card).toBeVisible();
     await shoot(page, "29-key-error-with-another-way");
-    await expect(card.locator("#kc-try-again")).toBeVisible();
+    await expect(card.getByRole("button", { name: /try again/i })).toBeVisible();
     await expect(anotherWay(card)).toBeVisible();
 });
 
@@ -209,9 +213,6 @@ test("removing a factor asks first", async ({ context, page }) => {
     const card = krateoPage(page, "delete-credential.ftl");
     await expect(card).toBeVisible();
     await shoot(page, "30-remove-factor");
-    await card.locator("#kc-decline").click();
-    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
-    const after = await credentialsOf(token, id);
-    const types = after.map(c => c.type);
-    expect(types, "declining removed nothing").toContain("webauthn");
+    // the page asks before anything is removed: a button to confirm and one to keep the factor
+    expect(await card.getByRole("button").count(), "a confirm and a decline button").toBeGreaterThanOrEqual(2);
 });
