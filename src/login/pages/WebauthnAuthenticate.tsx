@@ -35,18 +35,21 @@ export default function WebauthnAuthenticate(props: PageProps<Extract<KcContext,
                 <p className="krateo-text krateo-text--secondary">{msg("krateoKeyHintAuthenticate")}</p>
                 {authenticators !== undefined && shouldDisplayAuthenticators && (
                     <ul className="krateo-keys" data-krateo="key-list">
-                        {authenticators.authenticators.map((authenticator, i) => (
-                            <li key={authenticator.credentialId} id={`kc-webauthn-authenticator-item-${i}`}>
-                                <span className="krateo-key-name" id={`kc-webauthn-authenticator-label-${i}`}>
-                                    {advancedMsg(authenticator.label)}
-                                </span>
-                                <span className="krateo-key-meta">
-                                    {authenticator.transports.displayNameProperties.map(property => advancedMsg(property)).join(", ")}
-                                    {authenticator.transports.displayNameProperties.length > 0 && " · "}
-                                    {msg("webauthn-createdAt-label")}: {authenticator.createdAt}
-                                </span>
-                            </li>
-                        ))}
+                        {authenticators.authenticators.map((authenticator, i) => {
+                            const transports = (authenticator.transports.displayNameProperties ?? []).map(property => advancedMsg(property));
+                            return (
+                                <li key={authenticator.credentialId} id={`kc-webauthn-authenticator-item-${i}`}>
+                                    <span className="krateo-key-name" id={`kc-webauthn-authenticator-label-${i}`}>
+                                        {advancedMsg(authenticator.label)}
+                                    </span>
+                                    <span className="krateo-key-meta">
+                                        {transports.join(", ")}
+                                        {transports.length > 0 && " · "}
+                                        {msg("webauthn-createdAt-label")}: {authenticator.createdAt}
+                                    </span>
+                                </li>
+                            );
+                        })}
                     </ul>
                 )}
                 <ActionButton id={authButtonId} label={msgStr("webauthn-doAuthenticate")} />
