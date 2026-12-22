@@ -27,6 +27,15 @@
     --pf-v5-global--Color--200: var(--krateo-text-secondary);
     --pf-v5-global--danger-color--100: var(--krateo-danger);
     --pf-v5-global--BorderRadius--sm: var(--krateo-radius-md);
+    /* The sources PatternFly's light-ground context (pf-v5-t-light) reads: a container that applies it, such as a
+     * data list, resets the globals above to these inside itself. Unmapped, buttons there were PatternFly blue. */
+    --pf-v5-global--Color--dark-100: var(--krateo-text);
+    --pf-v5-global--Color--dark-200: var(--krateo-text-secondary);
+    --pf-v5-global--BorderColor--dark-100: var(--krateo-border);
+    --pf-v5-global--primary-color--dark-100: var(--krateo-primary);
+    --pf-v5-global--link--Color--dark: var(--krateo-link);
+    --pf-v5-global--link--Color--dark--hover: var(--krateo-link-hover);
+    --pf-v5-global--BackgroundColor--light-100: var(--krateo-panel);
 }
 
 body {

@@ -140,6 +140,20 @@ test("the shell takes the token values of each mode, following Keycloak's own sw
     expect(await style(page, "body", "font-family")).toMatch(/^Inter\b/);
 });
 
+// Keycloak lays parts of its pages in PatternFly light-ground containers (data lists, cards), which reset the
+// brand colours inside themselves. Signing in has one around its "Update" button; it must still be the brand's.
+test("buttons inside PatternFly's light-ground containers keep the brand colour", async ({ page }) => {
+    await signInToAccount(page);
+    await page.goto(ACCOUNT + "account-security/signing-in");
+    const button = page.locator(".pf-v5-c-data-list .pf-v5-c-button.pf-m-secondary").first();
+    await expect(button).toBeVisible();
+    for (const scheme of ["light", "dark"] as const) {
+        await setScheme(page, scheme);
+        const primary = await resolve(page, "color", "var(--krateo-primary)");
+        await expect.poll(() => button.evaluate(el => getComputedStyle(el).color), { message: `${scheme}: secondary button` }).toBe(primary);
+    }
+});
+
 test("Groups and Resources are not offered", async ({ page }) => {
     await signInToAccount(page);
     const nav = page.locator(".pf-v5-c-page__sidebar .pf-v5-c-nav");
@@ -166,27 +180,31 @@ const sizes = [
 test("pictures: each account page, light and dark, wide and narrow", async ({ page }, testInfo) => {
     mkdirSync("screenshots", { recursive: true });
     await signInToAccount(page);
+    // A page is offered when Keycloak's own menu links to it. Going to an unlinked one (Linked accounts, without
+    // an identity provider) shows Personal info under a "page not found" alert, so a heading proves nothing.
+    // Collapsed groups keep their links in the DOM, so counting does not depend on what is expanded.
+    const nav = page.locator(".pf-v5-c-page__sidebar .pf-v5-c-nav");
+    const offered: (typeof pages)[number][] = [];
     const absent: string[] = [];
     for (const p of pages) {
-        await page.goto(ACCOUNT + p.path);
-        // Keycloak's own test id on the page heading. waitFor, not isVisible: isVisible ignores its timeout and
-        // answers at once, so it reported every page absent before the console had rendered.
-        const title = page.locator('[data-testid="page-heading"]').first();
-        if (
-            !(await title.waitFor({ state: "visible", timeout: 10_000 }).then(
-                () => true,
-                () => false
-            ))
-        ) {
-            // A page Keycloak does not offer for this realm (Linked accounts needs an identity provider) is
-            // reported, not failed: what Keycloak shows is not this theme's to decide.
-            absent.push(p.name);
-            continue;
-        }
-        for (const scheme of ["light", "dark"] as const) {
-            await setScheme(page, scheme);
-            for (const size of sizes) {
-                await page.setViewportSize(size);
+        if (p.path === "" || (await nav.locator(`a[href$="/${p.path}"]`).count()) > 0) offered.push(p);
+        else absent.push(p.name);
+    }
+    if (absent.length > 0) testInfo.annotations.push({ type: "not offered by Keycloak", description: absent.join(", ") });
+    for (const always of ["personal-info", "signing-in", "applications"]) {
+        expect(absent, `${always} is always in Keycloak's menu, so its absence means the menu was not read`).not.toContain(always);
+    }
+
+    for (const p of offered) {
+        for (const size of sizes) {
+            // Loaded at its size, as a phone loads it: PatternFly decides whether the side menu starts open when
+            // the page loads, so shrinking a wide page would picture the menu open over a narrow one.
+            await page.setViewportSize(size);
+            await page.goto(ACCOUNT + p.path);
+            // Keycloak's own test id on the page heading. waitFor, not isVisible: isVisible ignores its timeout.
+            await page.locator('[data-testid="page-heading"]').first().waitFor({ state: "visible", timeout: 10_000 });
+            for (const scheme of ["light", "dark"] as const) {
+                await setScheme(page, scheme);
                 await page.evaluate(() => document.fonts.ready);
                 await page.screenshot({
                     path: `screenshots/account-${p.name}-${size.width}x${size.height}-${scheme}.png`,
@@ -194,12 +212,8 @@ test("pictures: each account page, light and dark, wide and narrow", async ({ pa
                     animations: "disabled"
                 });
             }
+            await setScheme(page, "light");
         }
-        await page.setViewportSize(sizes[0]);
-        await setScheme(page, "light");
     }
-    if (absent.length > 0) testInfo.annotations.push({ type: "not offered by Keycloak", description: absent.join(", ") });
-    for (const always of ["personal-info", "signing-in", "applications"]) {
-        expect(absent, `${always} is always offered, so its absence means the page did not render`).not.toContain(always);
-    }
+    await page.setViewportSize(sizes[0]);
 });
