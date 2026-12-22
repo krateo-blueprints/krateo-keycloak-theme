@@ -31,7 +31,28 @@ parameters loop). Neither is put in the data model, and the page's own URL carri
 
 A mono "Step 2 of 2" eyebrow, "Additional verification required", "Enter the 6-digit code from your
 authenticator app to continue.", the "One-time code" field and "Verify". The same page serves an ordinary
-two-factor sign-in (password, then code), where "Step 2 of 2" is true as well.
+two-factor sign-in (password, then code), where "Step 2 of 2" is true as well. Below the button the hint says "Lost
+your authenticator app? Use another way, or ask an administrator to reset it." when Keycloak offers
+"Try another way" (`auth.showTryAnotherWayLink`), and "Lost your authenticator app? Ask an administrator to reset it."
+when it does not.
+
+## The way out of the page
+
+Keycloak has no cancel for an authentication step: only the required-action pages (set-up) offer one, because
+`isAppInitiatedAction` is set only once the action itself is executing (`AuthenticationManager.executeAction`,
+note `kc_action_executing`), which is after this page. While this page is up the requested action is only the
+client note `kc_action`, which the theme cannot read, so an account page's "Set up" or "Delete" and a plain
+sign-in look the same. `url.loginRestartFlowUrl` is no cancel either: it resets the flow and redirects to the
+last execution, which is this page again.
+
+What the page offers instead, inside the card as its last line (under the hint and under "Try another way",
+styled like it): a link "Back to <client name>" to `client.baseUrl`
+(absolute; Keycloak resolves it against the client's root URL). It is not drawn when the client has no base
+URL, and not drawn when `window.opener` is set, the portal's step-up popup, where "Cancel and close this
+window" (in the same place, inside the card) is the way out and a link would take the popup away from the page that
+waits for it. The built-in
+clients' names are placeholders (`${client_account-console}`); the name is translated, and if it does not
+resolve the link says only "Back".
 
 ## To name the action
 
