@@ -296,6 +296,7 @@ body {
 
 [id^="kc-webauthn-authenticator-"] {
     font-family: var(--font-family);
+    line-height: 20px;
 }
 
 [id^="kc-webauthn-authenticator-createdlabel-"]::after {
