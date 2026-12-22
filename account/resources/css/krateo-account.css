@@ -105,6 +105,8 @@ body {
     --pf-v5-c-page__sidebar--BackgroundColor: var(--krateo-nav-bg);
     background-color: var(--krateo-nav-bg);
     color: var(--krateo-nav-item);
+    /* PatternFly's dark theme draws a right border here in its own grey; it takes the top bar's hairline instead. */
+    border-right-color: var(--krateo-line);
 }
 
 /* The portal's menu has no separators. PatternFly draws one under an expandable group on the item's ::before, in a
