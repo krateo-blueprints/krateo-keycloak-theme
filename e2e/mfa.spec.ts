@@ -86,7 +86,35 @@ test("authenticator app set-up: the page that appears when an account needs a se
     await passwordStep(page, "setupme");
     const card = krateoPage(page, "login-config-totp.ftl");
     await expect(card).toBeVisible();
+    await expect(card.locator('[data-krateo="totp-qr"] img')).toBeVisible();
     await shoot(page, "20-totp-setup");
+    // the key to type when the code cannot be scanned: readable in groups, with a copy button
+    await card.getByText(/can.t scan/i).click();
+    await expect(card.locator("#kc-totp-secret-key")).toHaveText(/^([A-Z2-7]{4} )+[A-Z2-7]{1,4}$/);
+    await expect(card.getByRole("button", { name: "Copy" })).toBeVisible();
+    await shoot(page, "20b-totp-setup-key");
+});
+
+/** Keycloak shows the secret as base32 of the secret's own characters; the test's TOTP wants those characters. */
+function secretFromKey(shown: string): string {
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+    let bits = "";
+    for (const ch of shown.replace(/\s+/g, "")) bits += alphabet.indexOf(ch).toString(2).padStart(5, "0");
+    const bytes: number[] = [];
+    for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+    return Buffer.from(bytes).toString("utf8");
+}
+
+test("authenticator app set-up: the code from the app finishes it", async ({ page }) => {
+    await passwordStep(page, "finishme");
+    const card = krateoPage(page, "login-config-totp.ftl");
+    await expect(card).toBeVisible();
+    await card.getByText(/can.t scan/i).click();
+    const secret = secretFromKey(await card.locator("#kc-totp-secret-key").innerText());
+    await card.locator("#totp").fill(totp(secret));
+    await card.locator("#userLabel").fill("e2e phone");
+    await card.getByRole("button", { name: "Finish set-up" }).click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
 });
 
 test("security key: registering one", async ({ context, page }) => {

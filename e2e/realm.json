@@ -155,6 +155,21 @@
             "requiredActions": ["CONFIGURE_TOTP"]
         },
         {
+            "username": "finishme",
+            "enabled": true,
+            "email": "finishme@example.com",
+            "emailVerified": true,
+            "firstName": "Finish",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "finishme-e2e-Passw0rd"
+                }
+            ],
+            "requiredActions": ["CONFIGURE_TOTP"]
+        },
+        {
             "username": "keyme",
             "enabled": true,
             "email": "keyme@example.com",
