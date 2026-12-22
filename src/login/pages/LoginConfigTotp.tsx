@@ -16,14 +16,14 @@ type Context = Extract<KcContext, { pageId: "login-config-totp.ftl" }>;
 export default function LoginConfigTotp(props: PageProps<Context, I18n>) {
     const { kcContext, i18n, doUseDefaultCss, Template, classes } = props;
     const { url, isAppInitiatedAction, totp, mode, messagesPerField } = kcContext;
-    const { msg, msgStr, advancedMsg } = i18n;
+    const { msg, msgStr } = i18n;
     const [submitting, setSubmitting] = useState(false);
     const [copied, setCopied] = useState(false);
     const codeFailed = messagesPerField.existsError("totp");
     const nameFailed = messagesPerField.existsError("userLabel");
     // Keycloak insists on a name once the account has another authenticator, so the field says so.
     const nameRequired = totp.otpCredentials.length >= 1;
-    const apps = totp.supportedApplications.map(app => advancedMsg(app)).join(", ");
+    const apps = totp.supportedApplications.map(app => msgStr(app as never)).join(", ");
     const rawKey = totp.totpSecretEncoded.replace(/\s+/g, "");
 
     return (
@@ -40,7 +40,7 @@ export default function LoginConfigTotp(props: PageProps<Context, I18n>) {
                 <li>
                     {msg("krateoTotpStep2")}
                     <div className="krateo-qr" data-krateo="totp-qr">
-                        <img id="kc-totp-secret-qr-code" src={`data:image/png;base64,${totp.totpSecretQrCode}`} alt="" width={180} height={180} />
+                        <img id="kc-totp-secret-qr-code" src={`data:image/png;base64,${totp.totpSecretQrCode}`} alt="" width={160} height={160} />
                     </div>
                     <details className="krateo-details" data-krateo="totp-key" open={mode === "manual"}>
                         <summary>{msg("krateoTotpCannotScan")}</summary>

@@ -87,6 +87,9 @@ test("authenticator app set-up: the page that appears when an account needs a se
     const card = krateoPage(page, "login-config-totp.ftl");
     await expect(card).toBeVisible();
     await expect(card.locator('[data-krateo="totp-qr"] img')).toBeVisible();
+    await expect(card).toContainText("such as ");
+    await expect(card).toContainText("Authenticator");
+    await expect(card).not.toContainText("[object");
     await shoot(page, "20-totp-setup");
     // the key to type when the code cannot be scanned: readable in groups, with a copy button
     await card.getByText(/can.t scan/i).click();
