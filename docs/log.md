@@ -9,7 +9,9 @@ timestamp: 2026-12-22T00:00:00Z
 
 # Log
 
-## Unreleased — the set-up mail fits invited people and names the authenticator app
+## 2026-12-22 — 0.2.1: the set-up mail fits invited people and names the authenticator app
+
+Image `26.8.3-0.2.1`.
 
 The mail that sets up an account (Keycloak's *execute actions*) no longer says the person's request was approved, which was untrue for somebody an administrator invited: the title is "Set up your account" and the body "Your account on {0} is ready. ...", and the footnote "If you were not expecting this, ignore this email". When the link also asks for an authenticator app (CONFIGURE_TOTP with the address or the password), one sentence is added ("You will also set up an authenticator app, so have your phone at hand.") and the button reads "Set up your account". Without it nothing else changes. English only; needs a release.
 
