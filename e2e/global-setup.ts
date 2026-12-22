@@ -1,10 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { ADMIN, KC, MAILPIT, REALM } from "./env";
 
-/** Creates the e2e realm (once per Keycloak: a second pass keeps it) and empties the mail sink. */
+/** Creates the e2e realm (once per Keycloak: a second pass keeps it) and empties the mail sink and the screenshots folder. */
 export default async function globalSetup(): Promise<() => Promise<void>> {
+    // old pictures must not count as pages photographed in this run
+    rmSync("screenshots", { recursive: true, force: true });
+    mkdirSync("screenshots", { recursive: true });
+
     const token = await fetch(`${KC}/realms/master/protocol/openid-connect/token`, {
         method: "POST",
         body: new URLSearchParams({ grant_type: "password", client_id: "admin-cli", ...ADMIN })

@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { ADMIN, CALLBACK, KC, MAILPIT, REALM } from "./env";
 
@@ -32,8 +32,14 @@ const sizes = [
 ] as const;
 const schemes = ["light", "dark"] as const;
 
-/** Page ids photographed so far, so the last test can say which were never reached. */
-export const photographed = new Set<string>();
+/**
+ * The page ids photographed in this run, read from screenshots/pages.txt (one line per picture taken), so the answer does not depend on one
+ * worker: Playwright starts a new worker after a failed test, and anything held in memory is gone with the old one. global-setup empties the folder.
+ */
+export function photographedPages(): Set<string> {
+    const list = "screenshots/pages.txt";
+    return new Set(existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(line => line !== "") : []);
+}
 
 /**
  * Draws the page now on screen at 1280x800 and at the portal's 520x680 popup size, in light and dark,
@@ -43,7 +49,7 @@ export async function shoot(page: Page, name: string): Promise<void> {
     mkdirSync("screenshots", { recursive: true });
     const pageId = await page.locator("[data-krateo-page]").first().getAttribute("data-krateo-page");
     expect(pageId, "a Krateo page is on screen").not.toBeNull();
-    photographed.add(pageId!);
+    appendFileSync("screenshots/pages.txt", `${pageId!}\n`);
     for (const scheme of schemes) {
         await page.emulateMedia({ colorScheme: scheme });
         for (const size of sizes) {

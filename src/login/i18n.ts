@@ -40,6 +40,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoLinkEmailHelp:
                 "Open the link in the email. If it did not arrive, or you already confirmed it in another browser, use the button below.",
             krateoLinkEmailContinue: "Continue",
+            // Keycloak asks again for the password, a code or a key after a while: one sentence that is true for all of them.
+            reauthenticate: "Please confirm it’s you to continue.",
             krateoSigningInAs: "Signing in as {0}.",
             krateoNotYou: "Not you?",
             krateoOtpStep: "Step 2 of 2",

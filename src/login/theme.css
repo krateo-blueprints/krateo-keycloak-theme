@@ -173,6 +173,10 @@ body {
     text-align: center;
 }
 
+.krateo-required {
+    margin: 0 0 16px;
+}
+
 .krateo-small--start {
     margin-top: 16px;
     text-align: start;
@@ -188,6 +192,11 @@ body {
 .krateo-link:hover {
     color: var(--link-hover-color);
     text-decoration: underline;
+}
+
+.krateo-link:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
 }
 
 .krateo-card input.krateo-otp {
@@ -209,7 +218,7 @@ body {
     justify-content: space-between;
 }
 
-.krateo-attempted span {
+.krateo-attempted > span {
     color: var(--gray-color);
     font-size: var(--krateo-text-body-sm);
     line-height: 20px;

@@ -94,7 +94,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     </h1>
                     {showProductLine && <InstallationLine i18n={i18n} installationName={installationNameOf(realm)} />}
                     {displayRequiredFields && (
-                        <p className="krateo-small krateo-small--start">
+                        <p className="krateo-small krateo-small--start krateo-required">
                             <span aria-hidden="true">* </span>
                             {msg("requiredFields")}
                         </p>
@@ -107,7 +107,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                                 {signingInAs[1]}
                             </span>
                             <a className="krateo-link" id="reset-login" href={url.loginRestartFlowUrl}>
-                                {msg("krateoNotYou")}
+                                {msgStr("krateoNotYou")}
                             </a>
                         </div>
                     )}

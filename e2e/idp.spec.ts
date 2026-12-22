@@ -21,6 +21,11 @@ test("first sign-in through the other system: check and complete the details", a
     await expect(card).toBeVisible();
     await expect(card).toContainText("Check your details");
     await shoot(page, "35-review-details");
+    // removing Keycloak's banner on the two link pages hides nothing here: an invalid entry still shows its error
+    await card.locator("#email").fill("not-an-email");
+    await card.locator("#email").press("Tab");
+    await expect(card.locator(".krateo-field-error")).toBeVisible();
+    await card.locator("#email").fill("visitor@example.com");
     await card.locator("#firstName").fill("Vi");
     await card.locator("#lastName").fill("Sitor");
     await card.getByRole("button", { name: "Continue" }).click();
@@ -34,11 +39,14 @@ test("an account with these details exists: add the other system to it, by email
     const confirm = krateoPage(page, "login-idp-link-confirm.ftl");
     await expect(confirm).toBeVisible();
     await expect(confirm).toContainText("You already have an account");
+    await expect(confirm.locator('[data-krateo="alert"]'), "Keycloak's banner repeats the page").toHaveCount(0);
     await shoot(page, "36-account-exists");
     await confirm.getByRole("button", { name: "Add outside to my account" }).click();
     const sent = krateoPage(page, "login-idp-link-email.ftl");
     await expect(sent).toBeVisible();
     await expect(sent).toContainText("Check your email");
+    await expect(sent.locator('[data-krateo="alert"]')).toHaveCount(0);
+    await expect(sent).toContainText("your Krateo account");
     await shoot(page, "37-link-email");
     // the mail: what the click does, the account, and what to do if it was not this person
     const mail = await mailTo("alice@example.com", "Connect your sign-in from Outside");

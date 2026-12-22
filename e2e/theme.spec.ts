@@ -11,7 +11,7 @@ import {
     krateoPage,
     linkIn,
     mailTo,
-    photographed,
+    photographedPages,
     settled,
     shoot,
     shootMail,
@@ -361,6 +361,7 @@ test("every page the theme draws itself was photographed", () => {
         "login-idp-link-confirm.ftl",
         "login-idp-link-email.ftl"
     ];
+    const photographed = photographedPages();
     const missing = expected.filter(id => !photographed.has(id));
     console.log(`photographed: ${[...photographed].sort().join(", ")}`);
     expect(missing, "pages never reached by a flow").toEqual([]);
