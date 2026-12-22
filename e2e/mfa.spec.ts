@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 import { CALLBACK, KC, REALM } from "./env";
@@ -8,9 +10,26 @@ import { totp } from "./totp";
 // The key is Chromium's virtual authenticator (CDP WebAuthn), so a real WebAuthn ceremony runs against the real Keycloak.
 test.describe.configure({ mode: "serial" });
 
-const OTP_KEY = "e2e-otp-secret-0123456789";
+// The TOTP key of bothme is the one the realm import carries, so the test and the realm cannot disagree.
+const OTP_KEY: string = (() => {
+    const realm = JSON.parse(readFileSync("e2e/realm.json", "utf8")) as {
+        users: { username: string; credentials?: { type: string; secretData?: string }[] }[];
+    };
+    const credential = realm.users.find(u => u.username === "bothme")?.credentials?.find(c => c.type === "otp");
+    return (JSON.parse(credential!.secretData!) as { value: string }).value;
+})();
 
-type Credential = Record<string, unknown>;
+type Credential = {
+    credentialId: string;
+    isResidentCredential: boolean;
+    rpId?: string;
+    privateKey: string;
+    userHandle?: string;
+    signCount: number;
+    largeBlob?: string;
+    userName?: string;
+    userDisplayName?: string;
+};
 type Key = { page: Page; authenticatorId: string; send: (method: string, params?: Record<string, unknown>) => Promise<unknown> };
 
 /** A virtual security key on this page, holding `credentials` (empty: a key that does not know this account, or none at hand). */
@@ -42,6 +61,11 @@ function answerPrompts(page: Page): void {
 
 async function passwordStep(page: Page, username: string): Promise<void> {
     await signIn(page, username, `${username}-e2e-Passw0rd`);
+}
+
+async function credentialsOf(token: string, id: string): Promise<{ id: string; type: string }[]> {
+    const response = await fetch(`${KC}/admin/realms/${REALM}/users/${id}/credentials`, { headers: { authorization: `Bearer ${token}` } });
+    return (await response.json()) as { id: string; type: string }[];
 }
 
 const stored: Record<string, Credential[]> = {};
@@ -146,7 +170,8 @@ test("no key at hand after choosing the key: the error page offers another way",
     const code = krateoPage(page, "login-otp.ftl");
     await expect(code).toBeVisible();
     await code.getByText(/another way/i).first().click();
-    await krateoPage(page, "select-authenticator.ftl").locator("button, [role=button], a").filter({ hasText: /passkey|security key/i }).first().click();
+    const choose = krateoPage(page, "select-authenticator.ftl");
+    await choose.locator("button, [role=button], a").filter({ hasText: /passkey|security key/i }).first().click();
     await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
     await page.locator("#authenticateWebAuthnButton").click();
     const card = krateoPage(page, "webauthn-error.ftl");
@@ -167,9 +192,7 @@ test("removing a factor asks first", async ({ context, page }) => {
 
     const token = await adminToken();
     const id = await userId(token, "bothme");
-    const credentials = (await fetch(`${KC}/admin/realms/${REALM}/users/${id}/credentials`, { headers: { authorization: `Bearer ${token}` } }).then(r =>
-        r.json()
-    )) as { id: string; type: string }[];
+    const credentials = await credentialsOf(token, id);
     const keyCredential = credentials.find(c => c.type === "webauthn");
     expect(keyCredential, `a security key among ${JSON.stringify(credentials.map(c => c.type))}`).toBeDefined();
 
@@ -179,8 +202,6 @@ test("removing a factor asks first", async ({ context, page }) => {
     await shoot(page, "30-remove-factor");
     await card.locator("#kc-decline").click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
-    const after = (await fetch(`${KC}/admin/realms/${REALM}/users/${id}/credentials`, { headers: { authorization: `Bearer ${token}` } }).then(r =>
-        r.json()
-    )) as { type: string }[];
+    const after = await credentialsOf(token, id);
     expect(after.map(c => c.type), "declining removed nothing").toContain("webauthn");
 });

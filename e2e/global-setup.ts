@@ -29,7 +29,8 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     // sees: the code page with "Try another way". Keycloak's default asks for the code only and has the key DISABLED.
     const subflow = "Browser - Conditional 2FA";
     const executionsUrl = `${KC}/admin/realms/${REALM}/authentication/flows/${encodeURIComponent(subflow)}/executions`;
-    const executions = (await fetch(executionsUrl, { headers: auth }).then(r => r.json())) as { providerId?: string; requirement: string; displayName?: string }[];
+    type Execution = { providerId?: string; requirement: string; displayName?: string };
+    const executions = (await fetch(executionsUrl, { headers: auth }).then(r => r.json())) as Execution[];
     console.log(`flow "${subflow}": ${JSON.stringify(executions.map(e => [e.providerId, e.requirement]))}`);
     for (const e of executions) {
         if (e.providerId !== "auth-otp-form" && e.providerId !== "webauthn-authenticator") continue;
