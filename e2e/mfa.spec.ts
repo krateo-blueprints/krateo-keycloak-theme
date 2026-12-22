@@ -103,13 +103,14 @@ test("security key: registering one", async ({ context, page }) => {
 });
 
 test("security key: signing in with it", async ({ context, page }) => {
-    await withKey(context, page, stored.keyme);
+    const key = await withKey(context, page, stored.keyme);
     await passwordStep(page, "keyme");
     const card = krateoPage(page, "webauthn-authenticate.ftl");
     await expect(card).toBeVisible();
     await shoot(page, "22-key-sign-in");
     await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+    stored.keyme = await keyCredentials(key); // Keycloak refuses a key whose signature counter did not move on
 });
 
 test("security key: no key at hand (the key does not know this account) leads somewhere", async ({ context, page }) => {
@@ -126,11 +127,12 @@ test("security key: no key at hand (the key does not know this account) leads so
 
 test("security key: registering the same key twice is an error that can be retried", async ({ context, page }) => {
     answerPrompts(page);
-    await withKey(context, page, stored.keyme);
+    const key = await withKey(context, page, stored.keyme);
     await passwordStep(page, "keyme");
     await expect(krateoPage(page, "webauthn-authenticate.ftl")).toBeVisible();
     await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+    stored.keyme = await keyCredentials(key);
     await page.goto(authUrl("&kc_action=webauthn-register"));
     const register = krateoPage(page, "webauthn-register.ftl");
     await expect(register).toBeVisible();
@@ -160,7 +162,7 @@ test("a person with a code app and a key: the code page offers another way, and 
 });
 
 test("code page with another way, the choice page, and the key page", async ({ context, page }) => {
-    await withKey(context, page, stored.bothme);
+    const key = await withKey(context, page, stored.bothme);
     await passwordStep(page, "bothme");
     const code = krateoPage(page, "login-otp.ftl");
     await expect(code).toBeVisible();
@@ -175,6 +177,7 @@ test("code page with another way, the choice page, and the key page", async ({ c
     await shoot(page, "28-key-sign-in-after-choice");
     await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+    stored.bothme = await keyCredentials(key);
 });
 
 test("no key at hand after choosing the key: the error page offers another way", async ({ context, page }) => {
