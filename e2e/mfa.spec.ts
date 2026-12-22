@@ -251,3 +251,26 @@ test("removing a factor asks first", async ({ context, page }) => {
     // the page asks before anything is removed: a button to confirm and one to keep the factor
     expect(await card.getByRole("button").count(), "a confirm and a decline button").toBeGreaterThanOrEqual(2);
 });
+
+test("setting up an authenticator app from the account page: the password again, then the set-up with Cancel", async ({ page }) => {
+    await passwordStep(page, "reauthme");
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+    // an older sign-in: Keycloak asks for the password again before it lets the person change their second step
+    await page.waitForTimeout(2500);
+    await page.goto(authUrl("&max_age=1&kc_action=CONFIGURE_TOTP"));
+    const again = krateoPage(page, "login.ftl");
+    await expect(again).toBeVisible();
+    await expect(again.locator("#password")).toBeVisible();
+    await expect(again.locator("#username")).toHaveCount(0);
+    await expect(again.getByText("Signing in as")).toBeVisible();
+    await expect(again.getByRole("link", { name: "Not you?" })).toBeVisible();
+    await shoot(page, "32-password-again");
+    await again.locator("#password").fill("reauthme-e2e-Passw0rd");
+    await again.locator("#kc-login").click();
+    const card = krateoPage(page, "login-config-totp.ftl");
+    await expect(card).toBeVisible();
+    await expect(card.getByRole("button", { name: "Cancel" })).toBeVisible();
+    await shoot(page, "33-totp-setup-from-account");
+    await card.getByRole("button", { name: "Cancel" }).click();
+    await page.waitForURL(url => url.toString().startsWith(CALLBACK));
+});

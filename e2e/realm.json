@@ -170,6 +170,20 @@
             "requiredActions": ["CONFIGURE_TOTP"]
         },
         {
+            "username": "reauthme",
+            "enabled": true,
+            "email": "reauthme@example.com",
+            "emailVerified": true,
+            "firstName": "Reauth",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "reauthme-e2e-Passw0rd"
+                }
+            ]
+        },
+        {
             "username": "keyme",
             "enabled": true,
             "email": "keyme@example.com",

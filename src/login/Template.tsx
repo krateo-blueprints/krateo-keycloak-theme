@@ -64,6 +64,13 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
 
     const showAttemptedUsername = auth !== undefined && auth.showUsername && !auth.showResetCredentials && kcContext.pageId !== "login-otp.ftl";
 
+    // "Signing in as <name>." with the name in its own element (it is a person's text, escaped by React).
+    const signingInAs = msgStr("krateoSigningInAs", "@@name@@").split("@@name@@");
+
+    // Keycloak words "you need to set up an authenticator app" as a warning; it is information for the person, not a fault.
+    const kind = message?.type ?? "info";
+    const alertKind = kcContext.pageId === "login-config-totp.ftl" && kind === "warning" ? "info" : kind;
+
     return (
         <div className="krateo-page" data-krateo-theme="krateo" data-krateo-page={kcContext.pageId}>
             <div className="krateo-card" data-krateo="card">
@@ -74,9 +81,9 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                         <Alert
                             className="krateo-banner"
                             data-krateo="alert"
-                            data-krateo-alert-type={message.type}
+                            data-krateo-alert-type={alertKind}
                             role={message.type === "error" ? "alert" : undefined}
-                            type={alertTypes[message.type]}
+                            type={alertTypes[alertKind]}
                             showIcon
                             title={<span dangerouslySetInnerHTML={{ __html: kcSanitize(message.summary) }} />}
                         />
@@ -94,9 +101,13 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     )}
                     {showAttemptedUsername && (
                         <div className="krateo-attempted" id="kc-username">
-                            <span id="kc-attempted-username">{auth.attemptedUsername}</span>
+                            <span>
+                                {signingInAs[0]}
+                                <strong id="kc-attempted-username">{auth.attemptedUsername}</strong>
+                                {signingInAs[1]}
+                            </span>
                             <a className="krateo-link" id="reset-login" href={url.loginRestartFlowUrl}>
-                                {msg("restartLoginTooltip")}
+                                {msg("krateoNotYou")}
                             </a>
                         </div>
                     )}

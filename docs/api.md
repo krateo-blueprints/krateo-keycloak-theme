@@ -12,7 +12,7 @@ timestamp: 2026-12-12T00:00:00Z
 ## Login pages drawn by the theme
 
 `login.ftl`, `login-otp.ftl`, `login-update-password.ftl`, `logout-confirm.ftl`, `login-reset-password.ftl`,
-`error.ftl`, `info.ftl`, `login-verify-email.ftl`. Any other page id renders Keycloakify's `DefaultPage` in
+`error.ftl`, `info.ftl`, `login-verify-email.ftl`, `login-config-totp.ftl`, `webauthn-authenticate.ftl`, `webauthn-register.ftl`, `webauthn-error.ftl`, `select-authenticator.ftl`, `delete-credential.ftl`. Any other page id renders Keycloakify's `DefaultPage` in
 the same frame.
 
 ## Markers

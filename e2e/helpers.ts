@@ -54,6 +54,8 @@ export async function shoot(page: Page, name: string): Promise<void> {
             const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             expect(overflow, `${name} at ${size.width}x${size.height} (${scheme}) scrolls sideways`).toBeLessThanOrEqual(0);
             await page.screenshot({ path: `screenshots/${name}-${pageId}-${size.width}x${size.height}-${scheme}.png` });
+            // the whole page too: the buttons of a long page lie below the edge of the first picture
+            await page.screenshot({ path: `screenshots/${name}-${pageId}-${size.width}x${size.height}-${scheme}-full.png`, fullPage: true });
         }
     }
     await page.emulateMedia({ colorScheme: "light" });

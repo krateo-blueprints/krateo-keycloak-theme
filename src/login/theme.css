@@ -204,9 +204,21 @@ body {
     margin: 0 0 24px;
 }
 
+.krateo-attempted {
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
 .krateo-attempted span {
+    color: var(--gray-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+}
+
+.krateo-attempted strong {
     color: var(--text-color);
-    font-size: 14px;
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
 }
 
 .krateo-social {

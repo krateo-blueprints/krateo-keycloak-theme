@@ -21,6 +21,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoActionUpdateProfile: "complete your profile",
             krateoInfoContinue: "Continue to sign in",
             krateoToProduct: "to Krateo PlatformOps",
+            krateoSigningInAs: "Signing in as {0}.",
+            krateoNotYou: "Not you?",
             krateoOtpStep: "Step 2 of 2",
             krateoOtpTitle: "Additional verification required",
             krateoOtpBody: "Enter the 6-digit code from your authenticator app to continue.",
