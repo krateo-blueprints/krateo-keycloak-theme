@@ -12,7 +12,7 @@ timestamp: 2026-12-12T00:00:00Z
 ## Run the image
 
 Set `spec.image` of the Keycloak custom resource to `ghcr.io/krateo-blueprints/krateo-keycloak:<keycloak
-version>-<theme version>`, for example `26.6.3-0.1.2` (see [../examples/keycloak-operator](../examples/keycloak-operator/README.md)).
+version>-<theme version>`, for example `26.8.3-0.2.0` (see [../examples/keycloak-operator](../examples/keycloak-operator/README.md)).
 Keep the operator's version aligned with the image's Keycloak version, as the operator's own documentation
 requires. A custom image makes the operator pass `--optimized`.
 

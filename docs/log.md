@@ -4,14 +4,37 @@ title: krateo-keycloak-theme — log
 description: Curated history of krateo-keycloak-theme.
 resource: oci://ghcr.io/krateo-blueprints/krateo-keycloak
 tags: [log, history]
-timestamp: 2026-12-12T00:00:00Z
+timestamp: 2026-12-22T00:00:00Z
 ---
 
 # Log
 
-## Unreleased — a refused code says why, and the new words for account requests
+## 2026-12-22 — 0.2.0: second-factor pages, security notices, the account page
 
-A refused one-time code now reads "That code didn't work. Each code works only once, so wait for the next one. It can take up to 30 seconds." on the sign-in, step-up and set-up pages, and the two locked-account messages carry the identical text (Keycloak words them alike so nobody can tell an account is locked). The emails say "account request" and "account" where they said "access request" and "access" (subject, confirm title, approved title, ignore line). The second-factor pages (authenticator app set-up, security key registration, sign-in, error, choice of method, removal) use one vocabulary ("authenticator app", "security key", "code"), say why the set-up page appears, and every security-key error says what to do next (try again, another way, ask an administrator); Keycloak's own buttons on those pages take the brand's colours. All three emails carry a line "Account: <username>" (not in the subject). The authenticator set-up, security-key register, sign-in and error, choice of method and removal pages are drawn by the theme with its own fields and buttons (one style per role: primary, secondary, danger); the "Signing in as <name>. Not you?" line replaces Keycloak's bare username and "Restart login", and the set-up page's "you need to set up" banner is information, not a warning. The two security notices Keycloak sends after a change (`UPDATE_CREDENTIAL`, `REMOVE_CREDENTIAL`; the realm's events listener `email` switches them on) are in the Krateo frame: what changed (password, authenticator app, security key), when, from which address, "Account: <username>", and "If this was not you, change your password and tell your administrator now." There is no link in them. The "page has expired" page (a step used twice or left too long) is drawn: one sentence, "Start again" and "Continue sign-in". The pages for people who arrive from their own sign-in system (check your details, you already have an account, check your email) and the update-profile page are drawn; the realm's user profile form takes the theme's field look through Keycloakify's class names (`src/login/ui/profileClasses.ts`). The page tests use a second realm as the outside system. The mail that connects a sign-in from another system to an existing account says what the click does and carries "Account: <username>". The review-profile page's selectors changed with it (`docs/automation.md`: heading "Update your details", `button#kc-profile-continue`). English only; needs a release, a new Keycloak image and a new default image in the keycloak chart.
+Image `26.8.3-0.2.0`. English only.
+
+**Sign-in pages**
+
+- The second factor is drawn by the theme, with one style per button role: set up an authenticator app, register and use a
+  security key, choose a method, remove a factor, and the errors, each with a next step.
+- A refused code says why: "That code didn't work. Each code works only once, so wait for the next one. It can take up to 30
+  seconds." A locked account shows the same text, so nobody can tell it is locked.
+- "Signing in as <name>. Not you?" replaces the bare username and "Restart login".
+- New: "This page has expired", and the pages for people who arrive from their own sign-in system. The realm's user profile form
+  takes the theme's look, also for attributes added later.
+
+**Emails**
+
+- "Account request" and "account" replace "access request" and "access". Every email carries "Account: <username>".
+- New: connect a sign-in from another system.
+- New: security notices when a way to sign in is added, changed or removed, without a link. Off until the realm switches the
+  `email` events listener on (`docs/api.md`).
+
+**Account page**
+
+- Keycloak's account console with the portal's logo, colours, font and title. A realm uses it with `accountTheme: krateo`.
+
+**For automation:** the review-profile page's selectors changed (`docs/automation.md`).
 
 ## 2026-12-19 — Keycloak 26.8.3 base (GHSA-4gv3-mc9p-5wqc)
 
