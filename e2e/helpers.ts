@@ -38,7 +38,13 @@ const schemes = ["light", "dark"] as const;
  */
 export function photographedPages(): Set<string> {
     const list = "screenshots/pages.txt";
-    return new Set(existsSync(list) ? readFileSync(list, "utf8").split("\n").filter(line => line !== "") : []);
+    return new Set(
+        existsSync(list)
+            ? readFileSync(list, "utf8")
+                  .split("\n")
+                  .filter(line => line !== "")
+            : []
+    );
 }
 
 /**
