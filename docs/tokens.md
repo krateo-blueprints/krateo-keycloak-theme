@@ -18,6 +18,7 @@ No colour, size or typeface is typed into this repository. The portal's are cons
 | `tokens/frontend-version` | the frontend release (`X.Y.Z`) the tokens and logos belong to |
 | `tokens/tokens.json` | the generated tokens file of that release |
 | `tokens/logos/logo_big.svg`, `logo_glyph.svg`, `favicon.svg` | `ui/src/assets/images/logo_big.svg`, `logo_glyph.svg` and `ui/public/favicon.svg` at that tag |
+| `tokens/logos/logo_black.png` | `ui/src/assets/images/logo_black.png` at that tag: the dark-ink logo for a light ground (the account page's top bar) |
 | `tokens/SHA256SUMS` | the sha256 of each of the above, recorded when the pin moved |
 
 `hack/sync-tokens.sh` downloads the files for `frontend-version` and verifies them against `SHA256SUMS`;

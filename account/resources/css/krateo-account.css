@@ -1,0 +1,153 @@
+/*
+ * Krateo's look on Keycloak's account console (keycloak.v3, PatternFly 5). Only colour, type, the top bar and the
+ * side menu change; the layout and behaviour stay Keycloak's. Every value is a variable from tokens.css, which
+ * scripts/gen.ts writes from tokens/: light under :root, dark under :root.pf-v5-theme-dark, the class Keycloak
+ * itself sets from prefers-color-scheme. This file is loaded after PatternFly's, so equal specificity is enough
+ * against PatternFly's light rules. Two traps: PatternFly defines a component's variables ON the component, so
+ * setting them on :root does nothing; and its dark theme uses `:root:where(.pf-v5-theme-dark) .pf-v5-c-x` (0,2,0),
+ * which beats a single class. Overrides of those are written `:root.pf-v5-theme-dark .pf-v5-c-x` (0,3,0).
+ */
+
+/* ---- globals: type, brand colour, surfaces --------------------------------------------------------------------- */
+:root {
+    --pf-v5-global--FontFamily--text: var(--krateo-font-family);
+    --pf-v5-global--FontFamily--heading: var(--krateo-font-family);
+    --pf-v5-global--FontFamily--monospace: var(--krateo-font-mono);
+    --pf-v5-global--primary-color--100: var(--krateo-primary);
+    --pf-v5-global--primary-color--200: var(--krateo-link-hover);
+    /* PatternFly's dark theme draws primary buttons from these two, not from --100. */
+    --pf-v5-global--primary-color--300: var(--krateo-primary);
+    --pf-v5-global--primary-color--400: var(--krateo-on-primary);
+    --pf-v5-global--link--Color: var(--krateo-link);
+    --pf-v5-global--link--Color--hover: var(--krateo-link-hover);
+    --pf-v5-global--BackgroundColor--100: var(--krateo-panel);
+    --pf-v5-global--BackgroundColor--200: var(--krateo-background);
+    --pf-v5-global--BorderColor--100: var(--krateo-border);
+    --pf-v5-global--Color--100: var(--krateo-text);
+    --pf-v5-global--Color--200: var(--krateo-text-secondary);
+    --pf-v5-global--danger-color--100: var(--krateo-danger);
+    --pf-v5-global--BorderRadius--sm: var(--krateo-radius-md);
+    /* The sources PatternFly's light-ground context (pf-v5-t-light) reads: a container that applies it, such as a
+     * data list, resets the globals above to these inside itself. Unmapped, buttons there were PatternFly blue. */
+    --pf-v5-global--Color--dark-100: var(--krateo-text);
+    --pf-v5-global--Color--dark-200: var(--krateo-text-secondary);
+    --pf-v5-global--BorderColor--dark-100: var(--krateo-border);
+    --pf-v5-global--primary-color--dark-100: var(--krateo-primary);
+    --pf-v5-global--link--Color--dark: var(--krateo-link);
+    --pf-v5-global--link--Color--dark--hover: var(--krateo-link-hover);
+    --pf-v5-global--BackgroundColor--light-100: var(--krateo-panel);
+}
+
+body {
+    font-family: var(--krateo-font-family);
+    color: var(--krateo-text);
+}
+
+.pf-v5-c-page {
+    --pf-v5-c-page--BackgroundColor: var(--krateo-background);
+}
+
+.pf-v5-c-page__main-section {
+    --pf-v5-c-page__main-section--BackgroundColor: var(--krateo-background);
+    --pf-v5-c-page__main-section--m-light--BackgroundColor: var(--krateo-panel);
+}
+
+/* Page titles in the portal's display face; everything else stays in the text face. */
+.pf-v5-c-page__main-section h1.pf-v5-c-title {
+    font-family: var(--krateo-font-display);
+    font-weight: 700;
+}
+
+/* ---- top bar: the portal's header, not coloured, with a hairline below ------------------------------------------ */
+/* PatternFly draws the masthead as a dark-ground container in both modes: it resets the global text, border,
+ * link and background colours inside it to their on-dark values. The portal's bar is the page's own ground, so
+ * those are set back to the mode's tokens here, in light and (outranking the dark theme) in dark. It applies the
+ * same context again on every plain button in the bar (.pf-v5-c-masthead .pf-v5-c-button.pf-m-plain, 0,3,0), which
+ * left the menu toggle in the on-dark grey on the light bar, so those buttons are listed with a :root that outranks it. */
+.pf-v5-c-masthead,
+:root.pf-v5-theme-dark .pf-v5-c-masthead,
+:root .pf-v5-c-masthead .pf-v5-c-button.pf-m-plain,
+:root.pf-v5-theme-dark .pf-v5-c-masthead .pf-v5-c-button.pf-m-plain {
+    --pf-v5-global--Color--100: var(--krateo-text);
+    --pf-v5-global--Color--200: var(--krateo-text-secondary);
+    --pf-v5-global--BorderColor--100: var(--krateo-border);
+    --pf-v5-global--primary-color--100: var(--krateo-primary);
+    --pf-v5-global--link--Color: var(--krateo-link);
+    --pf-v5-global--link--Color--hover: var(--krateo-link-hover);
+    --pf-v5-global--BackgroundColor--100: var(--krateo-header-bg);
+}
+
+/* The dark theme paints the masthead's toolbar black on its own; the bar is one colour. */
+.pf-v5-c-masthead .pf-v5-c-toolbar {
+    background-color: transparent;
+}
+
+.pf-v5-c-masthead {
+    min-height: var(--krateo-header-h);
+    background-color: var(--krateo-header-bg);
+    border-bottom: 1px solid var(--krateo-line);
+    color: var(--krateo-text);
+}
+
+/* The dark-ink logo on the light bar; under dark mode, the portal's own logo, which is drawn for a dark ground. */
+/* Keycloak's logo is a plain <img> in PatternFly's brand slot; its own class is a hashed CSS-module name. */
+.pf-v5-c-masthead__brand img {
+    height: calc(var(--krateo-header-h) / 2);
+    width: auto;
+}
+
+:root.pf-v5-theme-dark .pf-v5-c-masthead__brand img {
+    content: url("../img/logo-on-dark.svg");
+}
+
+/* ---- side menu: dark in both modes, as in the portal ------------------------------------------------------------ */
+.pf-v5-c-page__sidebar {
+    --pf-v5-c-page__sidebar--BackgroundColor: var(--krateo-nav-bg);
+    background-color: var(--krateo-nav-bg);
+    color: var(--krateo-nav-item);
+    /* PatternFly's dark theme draws a right border here in its own grey; it takes the top bar's hairline instead. */
+    border-right-color: var(--krateo-line);
+}
+
+/* The portal's menu has no separators. PatternFly draws one under an expandable group on the item's ::before, in a
+ * grey that is not a token, so it is removed rather than given a colour the portal does not have. */
+.pf-v5-c-page__sidebar .pf-v5-c-nav__item::before {
+    content: none;
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav {
+    --pf-v5-c-nav--BackgroundColor: var(--krateo-nav-bg);
+    --pf-v5-c-nav__link--before--BorderColor: transparent;
+    background-color: var(--krateo-nav-bg);
+}
+
+/* One current-entry bar, the portal's, drawn on the link below. PatternFly draws its own on the link's ::after, from
+ * separate variable sets for top-level and sub-menu links and for each state, so turning its colours transparent one
+ * set at a time left a second, blue bar beside ours on sub-menu entries. The pseudo-element is removed instead. */
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link::after {
+    content: none;
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link {
+    min-height: var(--krateo-nav-item-h);
+    border-radius: var(--krateo-nav-item-radius);
+    border-inline-start: 3px solid transparent;
+    font-size: var(--krateo-nav-font-size);
+    color: var(--krateo-nav-item);
+    background-color: transparent;
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:hover,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:focus-visible {
+    color: var(--krateo-nav-item-current);
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-current {
+    color: var(--krateo-nav-item-current);
+    background-color: var(--krateo-nav-item-current-bg);
+    border-inline-start-color: var(--krateo-nav-accent);
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__toggle-icon {
+    color: var(--krateo-nav-item);
+}

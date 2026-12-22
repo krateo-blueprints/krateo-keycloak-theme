@@ -4,6 +4,7 @@ dist_keycloak
 build_keycloak
 src/generated
 src/email
+dist_account
 src/kc.gen.tsx
 test/fixtures
 tokens

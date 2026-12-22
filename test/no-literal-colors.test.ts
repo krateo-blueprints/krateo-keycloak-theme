@@ -7,7 +7,7 @@ import { test } from "node:test";
  * The tokens are never typed into the source: every colour in the theme and the email templates comes
  * from tokens/tokens.json at build time. This is the guard that keeps a hand-copied value out.
  */
-const roots = ["src", "email"];
+const roots = ["src", "email", "account"];
 const skip = new Set(["generated", "email", "kc.gen.tsx"]);
 const colour = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/;
 

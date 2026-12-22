@@ -54,3 +54,20 @@ The two credential notices show the time in UTC ("22 December 2026, 13:05 UTC") 
 
 Every other Keycloak email (the event notifications, organisation invites) falls back to Keycloak's base
 templates inside the Krateo frame (`template.ftl`).
+
+## Account console
+
+The account theme (`krateo`, type `account`) is Keycloak's own account console (`parent=keycloak.v3`) with
+the portal's look, and nothing else. Its `theme.properties` sets only the stylesheets, the logo, the favicon
+and the title (`Krateo account`). The pages, their behaviour and the dark-mode switch stay Keycloak's.
+
+| What | Where it comes from |
+| --- | --- |
+| colours, type, menu sizes | `css/tokens.css`, generated from `tokens/` (light under `:root`, dark under Keycloak's `pf-v5-theme-dark`) |
+| top bar | not coloured: `antd.*.components.Layout.headerBg`, a hairline below |
+| side menu | dark in both modes (`semantic.*.color-nav-background`); the current entry has a bar in dark mode's primary |
+| logo | `logo_black.png` on the light bar; `logo_big.svg`, drawn for a dark ground, under dark mode |
+| fonts | the login theme's fontsource set, copied into the theme (no font CDN) |
+
+A realm uses it with `accountTheme: krateo`. Groups and Resources stay off, as Keycloak leaves them unless the
+realm enables them.
