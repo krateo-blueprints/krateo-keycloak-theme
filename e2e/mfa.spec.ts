@@ -138,6 +138,7 @@ test("security key: signing in with it", async ({ context, page }) => {
     await passwordStep(page, "keyme");
     const card = krateoPage(page, "webauthn-authenticate.ftl");
     await expect(card).toBeVisible();
+    await expect(krateoPage(page, "webauthn-authenticate.ftl")).not.toContainText("[object");
     await shoot(page, "22-key-sign-in");
     await mainButton(krateoPage(page, "webauthn-authenticate.ftl")).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));

@@ -36,7 +36,7 @@ export default function WebauthnAuthenticate(props: PageProps<Extract<KcContext,
                 {authenticators !== undefined && shouldDisplayAuthenticators && (
                     <ul className="krateo-keys" data-krateo="key-list">
                         {authenticators.authenticators.map((authenticator, i) => {
-                            const transports = (authenticator.transports.displayNameProperties ?? []).map(property => advancedMsg(property));
+                            const transports = (authenticator.transports.displayNameProperties ?? []).map(property => msgStr(property as never));
                             return (
                                 <li key={authenticator.credentialId} id={`kc-webauthn-authenticator-item-${i}`}>
                                     <span className="krateo-key-name" id={`kc-webauthn-authenticator-label-${i}`}>
