@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { CALLBACK, KC, REALM } from "./env";
-import { adminToken, expectAccountLine, mailTo, shootMail, userId } from "./helpers";
+import { adminToken, expectAccountLine, mailTo, shootMail } from "./helpers";
 
 // The account line of every mail carries a person's own text, so it is escaped, and it may be long: it must not push the card wider than a phone.
 test.describe.configure({ mode: "serial" });
@@ -29,6 +29,7 @@ async function withAnyUsername(token: string, body: () => Promise<void>): Promis
     }
 }
 
+/** Creates the user and returns its id, from the Location header (a lookup by name would need the markup escaped in a URL). */
 async function createUser(token: string, username: string, email: string): Promise<string> {
     const response = await fetch(api("/users"), {
         method: "POST",
@@ -36,7 +37,7 @@ async function createUser(token: string, username: string, email: string): Promi
         body: JSON.stringify({ username, email, enabled: true, emailVerified: false })
     });
     expect(response.status, await response.text()).toBe(201);
-    return userId(token, username.toLowerCase());
+    return response.headers.get("location")!.split("/").pop()!;
 }
 
 async function mailAction(token: string, id: string, path: string, body?: string[]): Promise<void> {

@@ -72,7 +72,7 @@ async function credentialsOf(token: string, id: string): Promise<{ id: string; t
 const mainButton = (card: Locator): Locator => card.getByRole("button").first();
 
 /** The "Try another way" link of a page. */
-const anotherWay = (card: Locator): Locator => card.getByText(/another way/i).first();
+const anotherWay = (card: Locator): Locator => card.getByRole("link", { name: /another way/i });
 
 /** The key's entry on the choice page. */
 function keyOption(card: Locator): Locator {
