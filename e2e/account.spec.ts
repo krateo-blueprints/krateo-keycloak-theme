@@ -45,6 +45,20 @@ async function setScheme(page: Page, scheme: "light" | "dark"): Promise<void> {
     await expect(page.locator("html")).toHaveClass(scheme === "dark" ? /pf-v5-theme-dark/ : /^(?!.*pf-v5-theme-dark).*$/);
 }
 
+/** What the browser makes of `value` for `property`, e.g. a theme variable resolved in the current mode. */
+const resolve = (page: Page, property: string, value: string): Promise<string> =>
+    page.evaluate(
+        ([p, v]) => {
+            const probe = document.createElement("div");
+            probe.style.setProperty(p!, v!);
+            document.body.append(probe);
+            const got = getComputedStyle(probe).getPropertyValue(p!);
+            probe.remove();
+            return got;
+        },
+        [property, value]
+    );
+
 const style = (page: Page, selector: string, property: string): Promise<string> =>
     page
         .locator(selector)
@@ -102,6 +116,17 @@ test("the shell takes the token values of each mode, following Keycloak's own sw
         await expect
             .poll(() => style(page, ".pf-v5-c-masthead", "background-color"), { message: `${scheme}: top bar` })
             .toBe(rgb(tokens.antd[scheme].components.Layout.headerBg));
+        // PatternFly draws the masthead as a dark-ground container and the dark theme paints its toolbar black:
+        // the bar must be one colour, and the user menu readable on it, in both modes.
+        await expect
+            .poll(() => style(page, ".pf-v5-c-masthead .pf-v5-c-toolbar", "background-color"), { message: `${scheme}: toolbar` })
+            .toBe("rgba(0, 0, 0, 0)");
+        const text = await resolve(page, "color", "var(--krateo-text)");
+        await expect.poll(() => style(page, ".pf-v5-c-masthead .pf-v5-c-menu-toggle", "color"), { message: `${scheme}: user menu text` }).toBe(text);
+        // The dark theme draws primary buttons from other variables than the light one; Save must be the brand colour.
+        await expect
+            .poll(() => style(page, ".pf-v5-c-button.pf-m-primary", "background-color"), { message: `${scheme}: primary button` })
+            .toBe(await resolve(page, "background-color", "var(--krateo-primary)"));
     }
     // The logo: Keycloak puts the theme's `logo` in the src, and the stylesheet swaps in the one drawn for a dark
     // ground under dark mode. The light read is the control: content is "normal" there, so the dark match is the swap.
