@@ -34,7 +34,9 @@ The emails carry `data-krateo-email="frame"`, `"band"` and `"button"`.
 
 `krateoToProduct`, `krateoOtp*`, `krateoPasswordRules*`, `krateoSetPassword*`, `krateoLogout*`, and overrides
 of Keycloak's `doLogIn`, `doLogout`, `doForgotPassword` and `passwordNew` to the portal's wording
-(`src/login/i18n.ts`). Email messages are in `email/messages/messages_en.properties`
+(`src/login/i18n.ts`). A refused one-time code (`invalidTotpMessage`, on the sign-in, step-up and authenticator set-up pages) says why that often happens: each code works only once, wait for the next one. Keycloak words a
+locked account's refusal like a wrong code on purpose, so `accountTemporarilyDisabledMessageTotp` and `accountPermanentlyDisabledMessageTotp` carry the identical text (a unit test and the page test keep them so). The theme
+ships English only; every other language keeps Keycloak's own texts. Email messages are in `email/messages/messages_en.properties`
 (`krateoActions*`, `krateoReset*`, `krateoVerify*`).
 
 ## Email templates
@@ -43,7 +45,7 @@ of Keycloak's `doLogIn`, `doLogout`, `doForgotPassword` and `passwordNew` to the
 | --- | --- | --- |
 | execute actions | `executeActions.ftl` | Finish setting up your Krateo account |
 | password reset | `password-reset.ftl` | Reset your Krateo password |
-| address verification | `email-verification.ftl` | Confirm your Krateo access request |
+| address verification | `email-verification.ftl` | Confirm your Krateo account request |
 
 Every other Keycloak email (the event notifications, organisation invites) falls back to Keycloak's base
 templates inside the Krateo frame (`template.ftl`).

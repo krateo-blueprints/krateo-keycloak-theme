@@ -27,6 +27,15 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoOtpLabel: "One-time code",
             krateoOtpVerify: "Verify",
             krateoOtpLost: "Lost your authenticator? Ask a platform admin to reset it.",
+            // A refused one-time code: the sign-in and step-up code page and the authenticator set-up page. Keycloak words a locked account
+            // with the same text on purpose, so that nobody can tell an account is locked: all three keys MUST stay identical
+            // (test/totp-message.test.ts, and the locked-account case in e2e/theme.spec.ts).
+            // (Keycloakify reads these as string literals to write the theme's server-side messages: no constant, no template.)
+            invalidTotpMessage: "That code didn't work. Each code works only once, so wait for the next one. It can take up to 30 seconds.",
+            accountTemporarilyDisabledMessageTotp:
+                "That code didn't work. Each code works only once, so wait for the next one. It can take up to 30 seconds.",
+            accountPermanentlyDisabledMessageTotp:
+                "That code didn't work. Each code works only once, so wait for the next one. It can take up to 30 seconds.",
             krateoOtpCancel: "Cancel and close this window",
             krateoPasswordRulesLength: "At least {0} characters",
             krateoPasswordRulesMaxLength: "At most {0} characters",

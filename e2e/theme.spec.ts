@@ -126,6 +126,59 @@ test("one-time code: the page renders in the frame, the code is accepted", async
     expect(new URL(page.url()).searchParams.get("code")).toBeTruthy();
 });
 
+// What Keycloak says about a code it refuses, on the sign-in and step-up code page and on the authenticator set-up page. A locked account gets
+// the very same text, on purpose: nobody can tell from the page that an account is locked.
+const CODE_REFUSED = "That code didn't work. Each code works only once, so wait for the next one. It can take up to 30 seconds.";
+
+/** A code that is wrong: from another hour, and not one of the three the policy's look-ahead window accepts now. */
+function wrongCode(): string {
+    const now = Date.now();
+    const acceptable = new Set([-30_000, 0, 30_000].map(d => totp(OTP_KEY, now + d)));
+    for (let hours = 1; ; hours++) {
+        const code = totp(OTP_KEY, now + hours * 3_600_000);
+        if (!acceptable.has(code)) return code;
+    }
+}
+
+test("one-time code: a wrong code says why that often happens", async ({ page }) => {
+    await signIn(page, "otpuser", "otpuser-e2e-Passw0rd");
+    const card = krateoPage(page, "login-otp.ftl");
+    await card.locator("#otp").fill(wrongCode());
+    await card.locator("#kc-login").click();
+    await expect(card).toBeVisible();
+    await expect(card.getByText(CODE_REFUSED).first()).toBeVisible();
+    await shoot(page, "04b-otp-wrong-code");
+});
+
+test("one-time code: a locked account is told apart by nothing on the page", async ({ page }) => {
+    await signIn(page, "lockme", "lockme-e2e-Passw0rd");
+    const card = krateoPage(page, "login-otp.ftl");
+    // three wrong codes lock the account (failureFactor 3 in the realm); the fourth try, with the right code, is refused with the same text
+    for (let i = 0; i < 3; i++) {
+        await card.locator("#otp").fill(wrongCode());
+        await card.locator("#kc-login").click();
+        await expect(card.getByText(CODE_REFUSED).first()).toBeVisible();
+    }
+    const wrongText = await card.innerText();
+    await card.locator("#otp").fill(totp(OTP_KEY));
+    await card.locator("#kc-login").click();
+    await expect(card.getByText(CODE_REFUSED).first()).toBeVisible();
+    expect(new URL(page.url()).searchParams.get("code"), "the locked account was not signed in").toBeNull();
+    expect(await card.innerText(), "a locked account's page differs from a wrong code's").toBe(wrongText);
+    await expect(card).not.toContainText(/locked|disabled|temporarily/i);
+    await shoot(page, "04c-otp-locked");
+});
+
+test("authenticator set-up: a wrong code says the same", async ({ page }) => {
+    await signIn(page, "setupme", "setupme-e2e-Passw0rd");
+    const card = krateoPage(page, "login-config-totp.ftl");
+    await expect(card).toBeVisible();
+    await card.locator("#totp").fill("000000");
+    await card.locator("#totp").press("Enter");
+    await expect(card.getByText(CODE_REFUSED).first()).toBeVisible();
+    await shoot(page, "04d-totp-setup-wrong-code");
+});
+
 test("step-up popup: window.opener survives Keycloak's pages, and the popup can be cancelled", async ({ context }) => {
     const opener = await context.newPage();
     await opener.goto("about:blank");
@@ -199,7 +252,7 @@ test("approval email (execute actions): verify the address and set a password", 
 
     const mail = await mailTo("newcomer@example.com", "Finish setting up your Krateo account");
     expectKrateoMail(mail);
-    expect(mail.HTML).toContain("Your access is approved");
+    expect(mail.HTML).toContain("Your account is approved");
     expect(mail.HTML).toContain("account on Krateo PlatformOps was approved");
     expect(mail.HTML).toContain("Verify email and set password");
     expect(mail.HTML).toContain("3 days");
@@ -247,9 +300,9 @@ test("email verification: the page, the email, and the info page the link ends o
     await expect(card).toBeVisible();
     await shoot(page, "10-verify-email");
 
-    const mail = await mailTo("verifyme@example.com", "Confirm your Krateo access request");
+    const mail = await mailTo("verifyme@example.com", "Confirm your Krateo account request");
     expectKrateoMail(mail);
-    expect(mail.HTML).toContain("Confirm your access request");
+    expect(mail.HTML).toContain("Confirm your account request");
     expect(mail.HTML).toContain("Confirm and choose a username");
     await shootMail(page, "10a-verify", mail);
 

@@ -9,6 +9,10 @@ timestamp: 2026-12-12T00:00:00Z
 
 # Log
 
+## Unreleased — a refused code says why, and the new words for account requests
+
+A refused one-time code now reads "That code didn't work. Each code works only once, so wait for the next one. It can take up to 30 seconds." on the sign-in, step-up and set-up pages, and the two locked-account messages carry the identical text (Keycloak words them alike so nobody can tell an account is locked). The emails say "account request" and "account" where they said "access request" and "access" (subject, confirm title, approved title, ignore line). English only; needs a release, a new Keycloak image and a new default image in the keycloak chart.
+
 ## 2026-12-19 — Keycloak 26.8.3 base (GHSA-4gv3-mc9p-5wqc)
 
 The base image moves from Keycloak 26.6.3 to 26.8.3, pinned by its multi-arch index digest, to take the fix for
