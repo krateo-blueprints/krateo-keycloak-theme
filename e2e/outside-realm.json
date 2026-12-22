@@ -1,0 +1,43 @@
+{
+    "realm": "outside",
+    "enabled": true,
+    "sslRequired": "none",
+    "clients": [
+        {
+            "clientId": "e2e-broker",
+            "enabled": true,
+            "publicClient": false,
+            "standardFlowEnabled": true,
+            "redirectUris": ["http://localhost:8080/realms/e2e/broker/outside/endpoint"],
+            "webOrigins": ["+"]
+        }
+    ],
+    "users": [
+        {
+            "username": "visitor",
+            "enabled": true,
+            "email": "visitor@example.com",
+            "emailVerified": true,
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "visitor-e2e-Passw0rd"
+                }
+            ]
+        },
+        {
+            "username": "alicetwin",
+            "enabled": true,
+            "email": "alice@example.com",
+            "emailVerified": true,
+            "firstName": "Alice",
+            "lastName": "Twin",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "alicetwin-e2e-Passw0rd"
+                }
+            ]
+        }
+    ]
+}

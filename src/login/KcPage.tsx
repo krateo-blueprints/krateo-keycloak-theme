@@ -19,6 +19,17 @@ const LoginResetPassword = lazy(() => import("./pages/LoginResetPassword"));
 const Error = lazy(() => import("./pages/Error"));
 const Info = lazy(() => import("./pages/Info"));
 const LoginVerifyEmail = lazy(() => import("./pages/LoginVerifyEmail"));
+const LoginUpdateProfile = lazy(() => import("./pages/LoginUpdateProfile"));
+const IdpReviewUserProfile = lazy(() => import("./pages/IdpReviewUserProfile"));
+const LoginIdpLinkConfirm = lazy(() => import("./pages/LoginIdpLinkConfirm"));
+const LoginIdpLinkEmail = lazy(() => import("./pages/LoginIdpLinkEmail"));
+const LoginPageExpired = lazy(() => import("./pages/LoginPageExpired"));
+const LoginConfigTotp = lazy(() => import("./pages/LoginConfigTotp"));
+const WebauthnAuthenticate = lazy(() => import("./pages/WebauthnAuthenticate"));
+const WebauthnRegister = lazy(() => import("./pages/WebauthnRegister"));
+const WebauthnError = lazy(() => import("./pages/WebauthnError"));
+const SelectAuthenticator = lazy(() => import("./pages/SelectAuthenticator"));
+const DeleteCredential = lazy(() => import("./pages/DeleteCredential"));
 
 export default function KcPage(props: { kcContext: KcContext }) {
     const { kcContext } = props;
@@ -49,6 +60,42 @@ export default function KcPage(props: { kcContext: KcContext }) {
                             return <Info {...own} kcContext={kcContext} />;
                         case "login-verify-email.ftl":
                             return <LoginVerifyEmail {...own} kcContext={kcContext} />;
+                        case "login-update-profile.ftl":
+                            return (
+                                <LoginUpdateProfile
+                                    {...own}
+                                    kcContext={kcContext}
+                                    UserProfileFormFields={UserProfileFormFields}
+                                    doMakeUserConfirmPassword
+                                />
+                            );
+                        case "idp-review-user-profile.ftl":
+                            return (
+                                <IdpReviewUserProfile
+                                    {...own}
+                                    kcContext={kcContext}
+                                    UserProfileFormFields={UserProfileFormFields}
+                                    doMakeUserConfirmPassword
+                                />
+                            );
+                        case "login-idp-link-confirm.ftl":
+                            return <LoginIdpLinkConfirm {...own} kcContext={kcContext} />;
+                        case "login-idp-link-email.ftl":
+                            return <LoginIdpLinkEmail {...own} kcContext={kcContext} />;
+                        case "login-page-expired.ftl":
+                            return <LoginPageExpired {...own} kcContext={kcContext} />;
+                        case "login-config-totp.ftl":
+                            return <LoginConfigTotp {...own} kcContext={kcContext} />;
+                        case "webauthn-authenticate.ftl":
+                            return <WebauthnAuthenticate {...own} kcContext={kcContext} />;
+                        case "webauthn-register.ftl":
+                            return <WebauthnRegister {...own} kcContext={kcContext} />;
+                        case "webauthn-error.ftl":
+                            return <WebauthnError {...own} kcContext={kcContext} />;
+                        case "select-authenticator.ftl":
+                            return <SelectAuthenticator {...own} kcContext={kcContext} />;
+                        case "delete-credential.ftl":
+                            return <DeleteCredential {...own} kcContext={kcContext} />;
                         default:
                             return (
                                 <DefaultPage

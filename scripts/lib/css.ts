@@ -10,6 +10,7 @@ function modeVars(tokens: Tokens, mode: Mode): string[] {
     const vars: string[] = [];
     for (const [k, v] of Object.entries(view.palette)) vars.push(`--${k}-color: ${String(v)};`);
     for (const [k, v] of Object.entries(view.elevation)) vars.push(`--elevation-${k}: ${String(v)};`);
+    vars.push(`--on-primary-color: ${view.derived.onPrimary};`);
     vars.push(`--link-color: ${view.derived.link};`);
     vars.push(`--link-hover-color: ${view.derived.linkHover};`);
     return vars;

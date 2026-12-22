@@ -63,17 +63,15 @@ test("info continue and the banner attributes: #kc-info-continue, [data-krateo=a
     }
 });
 
-test("review profile (login-update-profile.ftl, Keycloakify's DefaultPage in the frame): heading and submit", async ({ page }) => {
+test("review profile (login-update-profile.ftl, drawn by the theme): heading, the fields and the continue button", async ({ page }) => {
     await signIn(page, "profileme", "profileme-e2e-Passw0rd");
     const card = krateoPage(page, "login-update-profile.ftl");
     await expect(card).toBeVisible();
     await expect(card.locator('[data-krateo="band"]')).toBeVisible();
-    // measured against Keycloak 26.8.3: the heading and the one submit control (an input, with no id or name)
-    await expect(card.locator("h1#kc-page-title")).toHaveText("Update Account Information");
-    const submit = card.locator('form input[type="submit"]');
+    await expect(card.locator("h1#kc-page-title")).toHaveText("Update your details");
+    const submit = card.locator("button#kc-profile-continue");
     await expect(submit).toHaveCount(1);
-    await expect(submit).toHaveAttribute("value", "Submit");
-    await expect(card.getByRole("button", { name: "Submit" })).toBeVisible();
+    await expect(card.getByRole("button", { name: "Continue" })).toBeVisible();
     for (const field of ["email", "firstName", "lastName"]) {
         await expect(card.locator(`input#${field}[name=${field}]`)).toBeVisible();
     }

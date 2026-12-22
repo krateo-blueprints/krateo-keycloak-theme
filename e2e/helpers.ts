@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { ADMIN, CALLBACK, KC, MAILPIT, REALM } from "./env";
 
@@ -32,8 +32,20 @@ const sizes = [
 ] as const;
 const schemes = ["light", "dark"] as const;
 
-/** Page ids photographed so far, so the last test can say which were never reached. */
-export const photographed = new Set<string>();
+/**
+ * The page ids photographed in this run, read from screenshots/pages.txt (one line per picture taken), so the answer does not depend on one
+ * worker: Playwright starts a new worker after a failed test, and anything held in memory is gone with the old one. global-setup empties the folder.
+ */
+export function photographedPages(): Set<string> {
+    const list = "screenshots/pages.txt";
+    return new Set(
+        existsSync(list)
+            ? readFileSync(list, "utf8")
+                  .split("\n")
+                  .filter(line => line !== "")
+            : []
+    );
+}
 
 /**
  * Draws the page now on screen at 1280x800 and at the portal's 520x680 popup size, in light and dark,
@@ -43,7 +55,7 @@ export async function shoot(page: Page, name: string): Promise<void> {
     mkdirSync("screenshots", { recursive: true });
     const pageId = await page.locator("[data-krateo-page]").first().getAttribute("data-krateo-page");
     expect(pageId, "a Krateo page is on screen").not.toBeNull();
-    photographed.add(pageId!);
+    appendFileSync("screenshots/pages.txt", `${pageId!}\n`);
     for (const scheme of schemes) {
         await page.emulateMedia({ colorScheme: scheme });
         for (const size of sizes) {
@@ -54,6 +66,8 @@ export async function shoot(page: Page, name: string): Promise<void> {
             const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             expect(overflow, `${name} at ${size.width}x${size.height} (${scheme}) scrolls sideways`).toBeLessThanOrEqual(0);
             await page.screenshot({ path: `screenshots/${name}-${pageId}-${size.width}x${size.height}-${scheme}.png` });
+            // the whole page too: the buttons of a long page lie below the edge of the first picture
+            await page.screenshot({ path: `screenshots/${name}-${pageId}-${size.width}x${size.height}-${scheme}-full.png`, fullPage: true });
         }
     }
     await page.emulateMedia({ colorScheme: "light" });
@@ -138,6 +152,13 @@ export function expectKrateoMail(mail: Mail): void {
     expect(mail.Text.trim().length).toBeGreaterThan(0);
     const link = linkIn(mail.Text);
     expect(mail.HTML.replace(/&amp;/g, "&")).toContain(link);
+}
+
+/** Every mail that is about an account names it: "Account: <username>" in the HTML and the text part, and not in the subject. */
+export function expectAccountLine(mail: Mail, username: string): void {
+    expect(mail.Text).toContain(`Account: ${username}`);
+    expect(mail.HTML).toMatch(/Account: <strong data-krateo-email="username"[^>]*>/);
+    expect(mail.Subject).not.toContain(username);
 }
 
 /** Sets (or clears, with "") the realm's display name: the installation's name, as the realm chart sets it. */
