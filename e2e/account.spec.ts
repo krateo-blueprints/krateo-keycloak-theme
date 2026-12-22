@@ -93,12 +93,14 @@ test("the shell takes the token values of each mode, following Keycloak's own sw
     await signInToAccount(page);
     for (const scheme of ["light", "dark"] as const) {
         await setScheme(page, scheme);
-        expect(await style(page, ".pf-v5-c-page__sidebar", "background-color"), `${scheme}: side menu`).toBe(
-            rgb(tokens.semantic[scheme]["color-nav-background"]!)
-        );
-        expect(await style(page, ".pf-v5-c-masthead", "background-color"), `${scheme}: top bar`).toBe(
-            rgb(tokens.antd[scheme].components.Layout.headerBg)
-        );
+        // Polled, not read once: PatternFly 5 gives the sidebar `transition: all 250ms`, so a read right after
+        // the class switch sees the previous mode's colour mid-fade. A value that never arrives still fails.
+        await expect
+            .poll(() => style(page, ".pf-v5-c-page__sidebar", "background-color"), { message: `${scheme}: side menu` })
+            .toBe(rgb(tokens.semantic[scheme]["color-nav-background"]!));
+        await expect
+            .poll(() => style(page, ".pf-v5-c-masthead", "background-color"), { message: `${scheme}: top bar` })
+            .toBe(rgb(tokens.antd[scheme].components.Layout.headerBg));
     }
     await setScheme(page, "light");
     expect(await page.locator(".pf-v5-c-masthead .pf-v5-c-brand").first().getAttribute("src")).toMatch(/\/account\/krateo\/img\/logo\.png$/);
@@ -146,7 +148,11 @@ test("pictures: each account page, light and dark, wide and narrow", async ({ pa
             for (const size of sizes) {
                 await page.setViewportSize(size);
                 await page.evaluate(() => document.fonts.ready);
-                await page.screenshot({ path: `screenshots/account-${p.name}-${size.width}x${size.height}-${scheme}.png`, fullPage: true });
+                await page.screenshot({
+                    path: `screenshots/account-${p.name}-${size.width}x${size.height}-${scheme}.png`,
+                    fullPage: true,
+                    animations: "disabled"
+                });
             }
         }
         await page.setViewportSize(sizes[0]);
