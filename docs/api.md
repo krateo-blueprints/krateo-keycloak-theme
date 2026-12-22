@@ -12,7 +12,7 @@ timestamp: 2026-12-12T00:00:00Z
 ## Login pages drawn by the theme
 
 `login.ftl`, `login-otp.ftl`, `login-update-password.ftl`, `logout-confirm.ftl`, `login-reset-password.ftl`,
-`error.ftl`, `info.ftl`, `login-verify-email.ftl`, `login-config-totp.ftl`, `webauthn-authenticate.ftl`, `webauthn-register.ftl`, `webauthn-error.ftl`, `select-authenticator.ftl`, `delete-credential.ftl`. Any other page id renders Keycloakify's `DefaultPage` in
+`error.ftl`, `info.ftl`, `login-verify-email.ftl`, `login-config-totp.ftl`, `webauthn-authenticate.ftl`, `webauthn-register.ftl`, `webauthn-error.ftl`, `select-authenticator.ftl`, `delete-credential.ftl`, `login-page-expired.ftl`, `login-update-profile.ftl`, `idp-review-user-profile.ftl`, `login-idp-link-confirm.ftl`, `login-idp-link-email.ftl`. Any other page id renders Keycloakify's `DefaultPage` in
 the same frame.
 
 ## Markers
@@ -46,6 +46,11 @@ ships English only. The second-factor pages (authenticator app set-up, security 
 | execute actions | `executeActions.ftl` | Finish setting up your Krateo account |
 | password reset | `password-reset.ftl` | Reset your Krateo password |
 | address verification | `email-verification.ftl` | Confirm your Krateo account request |
+| connect a sign-in from another system | `identity-provider-link.ftl` | Connect your sign-in from <provider> |
+| a credential was added or changed (`UPDATE_CREDENTIAL`) | `event-update_credential.ftl` | Your Krateo account was changed |
+| a credential was removed (`REMOVE_CREDENTIAL`) | `event-remove_credential.ftl` | Something was removed from your Krateo account |
+
+The two credential notices show the time in UTC ("22 December 2026, 13:05 UTC") and the address Keycloak records; the gateway must pass on the verified one. They are sent when the realm's events listener `email` is on and `spi-events-listener--email--include-events` lists `UPDATE_CREDENTIAL,REMOVE_CREDENTIAL` (environment variable `KC_SPI_EVENTS_LISTENER__EMAIL__INCLUDE_EVENTS`).
 
 Every other Keycloak email (the event notifications, organisation invites) falls back to Keycloak's base
 templates inside the Krateo frame (`template.ftl`).

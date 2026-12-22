@@ -354,7 +354,12 @@ test("every page the theme draws itself was photographed", () => {
         "webauthn-register.ftl",
         "webauthn-error.ftl",
         "select-authenticator.ftl",
-        "delete-credential.ftl"
+        "delete-credential.ftl",
+        "login-page-expired.ftl",
+        "login-update-profile.ftl",
+        "idp-review-user-profile.ftl",
+        "login-idp-link-confirm.ftl",
+        "login-idp-link-email.ftl"
     ];
     const missing = expected.filter(id => !photographed.has(id));
     console.log(`photographed: ${[...photographed].sort().join(", ")}`);

@@ -40,10 +40,10 @@ export function PasswordInput(props: InputProps & { i18n: I18n; invalid?: boolea
 }
 
 /** The primary submit: full width, 32px. `loading` stops a second press without dropping the button's own name and value from the post. */
-export function SubmitButton(props: { label: string; id?: string; name?: string; value?: string; loading?: boolean }) {
-    const { label, id, name, value, loading } = props;
+export function SubmitButton(props: { label: string; id?: string; name?: string; value?: string; loading?: boolean; disabled?: boolean }) {
+    const { label, id, name, value, loading, disabled } = props;
     return (
-        <Button type="primary" htmlType="submit" block id={id} name={name} value={value} loading={loading}>
+        <Button type="primary" htmlType="submit" block id={id} name={name} value={value} loading={loading} disabled={disabled}>
             {label}
         </Button>
     );
