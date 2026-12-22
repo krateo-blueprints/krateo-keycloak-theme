@@ -13,6 +13,13 @@ import { PopupCancel } from "./ui/PopupCancel";
 
 const signInPages: ReadonlySet<string> = new Set(["login.ftl", "register.ftl", "login-reset-password.ftl"]);
 
+/** A line of next steps under a standard page whose own text leaves a person with nothing to do (a key that is not at hand, a set-up that cannot be done now). */
+const hints = {
+    "webauthn-authenticate.ftl": "krateoKeyHintAuthenticate",
+    "webauthn-register.ftl": "krateoKeyHintRegister",
+    "login-config-totp.ftl": "krateoTotpHint"
+} as const;
+
 const alertTypes = { success: "success", warning: "warning", error: "error", info: "info" } as const;
 
 /**
@@ -102,6 +109,11 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     )}
                     <div id="kc-content-wrapper">
                         {children}
+                        {kcContext.pageId in hints && (
+                            <p className="krateo-small krateo-small--start" data-krateo="hint">
+                                {msg(hints[kcContext.pageId as keyof typeof hints])}
+                            </p>
+                        )}
                         {auth !== undefined && auth.showTryAnotherWayLink && (
                             <form id="kc-select-try-another-way-form" action={url.loginAction} method="post">
                                 <input type="hidden" name="tryAnotherWay" value="on" />

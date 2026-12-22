@@ -275,3 +275,29 @@ body {
         padding: 0 24px;
     }
 }
+
+/*
+ * Keycloak's own pages in the frame (every page this theme does not draw itself) carry PatternFly's blue button and,
+ * on the security-key page, a key list in the browser's default face. The primary button takes the brand's colours and
+ * the list the page's face; nothing else of PatternFly is touched.
+ */
+.pf-c-button.pf-m-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: var(--radius-md);
+    color: var(--on-primary-color);
+}
+
+.pf-c-button.pf-m-primary:hover,
+.pf-c-button.pf-m-primary:focus {
+    background-color: var(--primary-color);
+    filter: brightness(0.92);
+}
+
+[id^="kc-webauthn-authenticator-"] {
+    font-family: var(--font-family);
+}
+
+[id^="kc-webauthn-authenticator-createdlabel-"]::after {
+    content: ": ";
+}
