@@ -1,6 +1,8 @@
 import { i18nBuilder } from "keycloakify/login";
 import type { ThemeName } from "../kc.gen";
 
+const codeRefused = "That code didn't work. Each code works only once, so wait for the next one. It can take up to 30 seconds.";
+
 /** @see https://docs.keycloakify.dev/features/i18n */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- ofTypeI18n is used only as a type (typeof ofTypeI18n)
 const { useI18n, ofTypeI18n } = i18nBuilder
@@ -27,6 +29,12 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoOtpLabel: "One-time code",
             krateoOtpVerify: "Verify",
             krateoOtpLost: "Lost your authenticator? Ask a platform admin to reset it.",
+            // A refused one-time code: the sign-in and step-up code page and the authenticator set-up page. Keycloak words a locked account
+            // with the same text on purpose, so that nobody can tell an account is locked: all three keys MUST stay identical
+            // (test/totp-message.test.ts, and the locked-account case in e2e/theme.spec.ts).
+            invalidTotpMessage: codeRefused,
+            accountTemporarilyDisabledMessageTotp: codeRefused,
+            accountPermanentlyDisabledMessageTotp: codeRefused,
             krateoOtpCancel: "Cancel and close this window",
             krateoPasswordRulesLength: "At least {0} characters",
             krateoPasswordRulesMaxLength: "At most {0} characters",
