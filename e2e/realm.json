@@ -3,6 +3,7 @@
     "enabled": true,
     "loginTheme": "krateo",
     "emailTheme": "krateo",
+    "eventsListeners": ["jboss-logging", "email"],
     "loginWithEmailAllowed": true,
     "resetPasswordAllowed": true,
     "registrationAllowed": true,
@@ -153,6 +154,106 @@
                 }
             ],
             "requiredActions": ["CONFIGURE_TOTP"]
+        },
+        {
+            "username": "finishme",
+            "enabled": true,
+            "email": "finishme@example.com",
+            "emailVerified": true,
+            "firstName": "Finish",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "finishme-e2e-Passw0rd"
+                }
+            ],
+            "requiredActions": ["CONFIGURE_TOTP"]
+        },
+        {
+            "username": "reauthme",
+            "enabled": true,
+            "email": "reauthme@example.com",
+            "emailVerified": true,
+            "firstName": "Reauth",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "reauthme-e2e-Passw0rd"
+                }
+            ]
+        },
+        {
+            "username": "updateme",
+            "enabled": true,
+            "email": "updateme@example.com",
+            "emailVerified": true,
+            "firstName": "Update",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "updateme-e2e-Passw0rd"
+                }
+            ],
+            "requiredActions": ["UPDATE_PROFILE"]
+        },
+        {
+            "username": "keyme",
+            "enabled": true,
+            "email": "keyme@example.com",
+            "emailVerified": true,
+            "firstName": "Kay",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "keyme-e2e-Passw0rd"
+                }
+            ],
+            "requiredActions": ["webauthn-register"]
+        },
+        {
+            "username": "bothme",
+            "enabled": true,
+            "email": "bothme@example.com",
+            "emailVerified": true,
+            "firstName": "Bo",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "bothme-e2e-Passw0rd"
+                },
+                {
+                    "type": "otp",
+                    "userLabel": "e2e authenticator",
+                    "secretData": "{\"value\":\"e2e-otp-secret-0123456789\"}",
+                    "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+                }
+            ],
+            "requiredActions": ["webauthn-register"]
+        },
+        {
+            "username": "noticeme",
+            "enabled": true,
+            "email": "noticeme@example.com",
+            "emailVerified": true,
+            "firstName": "Notice",
+            "lastName": "Example",
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "noticeme-e2e-Passw0rd"
+                },
+                {
+                    "type": "otp",
+                    "userLabel": "e2e authenticator",
+                    "secretData": "{\"value\":\"e2e-otp-secret-0123456789\"}",
+                    "credentialData": "{\"subType\":\"totp\",\"digits\":6,\"counter\":0,\"period\":30,\"algorithm\":\"HmacSHA1\"}"
+                }
+            ]
         },
         {
             "username": "selectme",

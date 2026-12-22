@@ -10,3 +10,5 @@ d423199e0edb648f39ebe6702fbc299a6a049bf3:e2e/theme.spec.ts:generic-api-key:23
 14e319d1559998745637578c81f33fc576ccaf79:.github/workflows/e2e.yaml:generic-api-key:64
 # 4426618: this file's own earlier comment quoted the cache step's line (reworded since).
 4426618c1076d05c3a55c20afd6712155511c5f3:.gitleaksignore:generic-api-key:8
+# aadb9d1: the second-factor e2e's literal test OTP key, since read from e2e/realm.json (CI-only fixture, throwaway realm).
+aadb9d18c8d863e6c570ab1094a31482aeb57d33:e2e/mfa.spec.ts:generic-api-key:11

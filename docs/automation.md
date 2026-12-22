@@ -27,14 +27,17 @@ and `e2e/theme.spec.ts` asserts the banner on the failed sign-in, so a change ca
 
 ## Review profile (`login-update-profile.ftl`)
 
-Rendered by Keycloakify's default page inside the Krateo frame, so it carries the root, the band and `h1#kc-page-title`
-but not the theme's own controls. Measured by the e2e on Keycloak 26.8.3, for a user with the `UPDATE_PROFILE`
-required action:
+Drawn by the theme (as `idp-review-user-profile.ftl` is, with the same form). Measured by the e2e on Keycloak 26.8.3, for a user with the
+`UPDATE_PROFILE` required action:
 
-- heading: `h1#kc-page-title` reads **"Update Account Information"**;
-- submit: one `input[type="submit"]` with `value="Submit"` and no id or name, so select it as the button named
-  "Submit" (`getByRole("button", { name: "Submit" })`);
-- fields: `input#email[name=email]`, `input#firstName[name=firstName]`, `input#lastName[name=lastName]`.
+- heading: `h1#kc-page-title` reads **"Update your details"**;
+- submit: one `button#kc-profile-continue` named "Continue" (primary, full width); disabled until the form is valid. Where Keycloak offers
+  cancelling there is a second button named "Cancel" (`name="cancel-aia"`);
+- fields: `input#email[name=email]`, `input#firstName[name=firstName]`, `input#lastName[name=lastName]`, and every other attribute of the
+  realm's user profile by its own name.
+
+These selectors changed with the page: it used to be Keycloakify's default page ("Update Account Information", an `input[type=submit]` named
+"Submit" without id or name).
 
 Keycloak's own wording and ids on the pages the theme does not draw can change with a Keycloak upgrade; the e2e is what
 notices.

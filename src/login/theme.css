@@ -173,6 +173,10 @@ body {
     text-align: center;
 }
 
+.krateo-required {
+    margin: 0 0 16px;
+}
+
 .krateo-small--start {
     margin-top: 16px;
     text-align: start;
@@ -190,6 +194,11 @@ body {
     text-decoration: underline;
 }
 
+.krateo-link:focus-visible {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 2px;
+}
+
 .krateo-card input.krateo-otp {
     font-family: var(--font-mono);
     font-size: 16px;
@@ -204,9 +213,21 @@ body {
     margin: 0 0 24px;
 }
 
-.krateo-attempted span {
+.krateo-attempted {
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.krateo-attempted > span {
+    color: var(--gray-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+}
+
+.krateo-attempted strong {
     color: var(--text-color);
-    font-size: 14px;
+    font-weight: var(--font-weight-bold);
+    overflow-wrap: anywhere;
 }
 
 .krateo-social {
@@ -274,4 +295,194 @@ body {
     .krateo-band {
         padding: 0 24px;
     }
+}
+
+/* The pages Keycloak draws itself (any page this theme does not) carry PatternFly's primary button: it takes the brand's colours. */
+.pf-c-button.pf-m-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    border-radius: var(--radius-md);
+    color: var(--on-primary-color);
+}
+
+.pf-c-button.pf-m-primary:hover,
+.pf-c-button.pf-m-primary:focus {
+    background-color: var(--primary-color);
+    filter: brightness(0.92);
+}
+
+/* The authenticator app set-up: numbered steps, the QR code, the key to type when it cannot be scanned. */
+.krateo-steps {
+    color: var(--text-color);
+    font-size: 14px;
+    line-height: 22px;
+    margin: 0 0 24px;
+    padding-left: 20px;
+}
+
+.krateo-steps > li {
+    margin-bottom: 12px;
+}
+
+.krateo-qr {
+    /* A QR code is only read on white, in the dark scheme too. */
+    background: white;
+    border: 1px solid var(--line-color);
+    border-radius: var(--radius-md);
+    display: flex;
+    justify-content: center;
+    margin: 12px 0;
+    padding: 8px;
+}
+
+.krateo-details > summary {
+    color: var(--link-color);
+    cursor: pointer;
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+}
+
+.krateo-details > p {
+    margin: 8px 0;
+}
+
+.krateo-key {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.krateo-key code {
+    background: var(--lightgray-color);
+    border: 1px solid var(--line-color);
+    border-radius: var(--radius-md);
+    color: var(--text-color);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
+    padding: 6px 10px;
+}
+
+/* The choice of method: one option per method, full width. */
+.krateo-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.krateo-option {
+    background: transparent;
+    border: 1px solid var(--line-color);
+    border-radius: var(--radius-md);
+    color: var(--text-color);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    font-family: inherit;
+    gap: 2px;
+    padding: 12px 16px;
+    text-align: start;
+    width: 100%;
+}
+
+.krateo-option:hover,
+.krateo-option:focus-visible {
+    border-color: var(--primary-color);
+}
+
+.krateo-option-name {
+    font-size: 14px;
+    font-weight: var(--font-weight-bold);
+    line-height: 22px;
+}
+
+.krateo-option-help {
+    color: var(--gray-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+}
+
+/* The person's security keys on the sign-in page. */
+.krateo-keys {
+    border-top: 1px solid var(--line-color);
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+}
+
+.krateo-keys li {
+    border-bottom: 1px solid var(--line-color);
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+}
+
+.krateo-key-name {
+    font-size: 14px;
+    font-weight: var(--font-weight-bold);
+    line-height: 22px;
+}
+
+.krateo-key-meta {
+    color: var(--gray-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+}
+
+/* The realm's user profile as a form (update profile, review profile): Keycloakify's field markup, drawn with profileClasses (ui/profileClasses.ts). */
+.krateo-profile .krateo-label label {
+    color: var(--text-color);
+    display: inline-block;
+    font-size: 14px;
+    line-height: 22px;
+    padding-bottom: 8px;
+}
+
+.krateo-profile .required {
+    color: var(--error-color);
+}
+
+.krateo-profile .krateo-input {
+    background: var(--panelbg-color);
+    border: 1px solid var(--line-color);
+    border-radius: var(--radius-md);
+    box-sizing: border-box;
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: 14px;
+    height: 32px;
+    padding: 4px 11px;
+    width: 100%;
+}
+
+.krateo-profile textarea.krateo-input {
+    height: auto;
+    min-height: 64px;
+}
+
+.krateo-profile .krateo-input:focus {
+    border-color: var(--primary-color);
+    outline: none;
+}
+
+.krateo-profile .krateo-input[aria-invalid="true"] {
+    border-color: var(--error-color);
+}
+
+.krateo-profile .krateo-group-header,
+.krateo-profile .krateo-hint-line {
+    color: var(--gray-color);
+    font-size: var(--krateo-text-body-sm);
+    line-height: 20px;
+}
+
+.krateo-profile .krateo-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
 }

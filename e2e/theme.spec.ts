@@ -6,11 +6,12 @@ import { CALLBACK, KC, KC_MANAGEMENT, REALM } from "./env";
 import {
     adminToken,
     authUrl,
+    expectAccountLine,
     expectKrateoMail,
     krateoPage,
     linkIn,
     mailTo,
-    photographed,
+    photographedPages,
     settled,
     shoot,
     shootMail,
@@ -215,7 +216,7 @@ test("password reset: the email, then the set-password page", async ({ page }) =
     expectKrateoMail(mail);
     expect(mail.HTML).toContain("Reset your password");
     expect(mail.HTML).toContain("Choose a new password");
-    expect(mail.Text).toContain("resetme");
+    expectAccountLine(mail, "resetme");
     await shootMail(page, "06b-reset", mail);
 
     await page.goto(linkIn(mail.Text));
@@ -256,7 +257,7 @@ test("approval email (execute actions): verify the address and set a password", 
     expect(mail.HTML).toContain("account on Krateo PlatformOps was approved");
     expect(mail.HTML).toContain("Verify email and set password");
     expect(mail.HTML).toContain("3 days");
-    expect(mail.Text).toContain("Your username is newcomer");
+    expectAccountLine(mail, "newcomer");
     await shootMail(page, "08a-actions", mail);
     await page.goto(linkIn(mail.Text));
     // Keycloak first says which actions the link asks for (its information page), then runs them in turn.
@@ -304,6 +305,7 @@ test("email verification: the page, the email, and the info page the link ends o
     expectKrateoMail(mail);
     expect(mail.HTML).toContain("Confirm your account request");
     expect(mail.HTML).toContain("Confirm and choose a username");
+    expectAccountLine(mail, "verifyme");
     await shootMail(page, "10a-verify", mail);
 
     // Opened where no sign-in is under way, Keycloak ends the link on its information page.
@@ -346,8 +348,20 @@ test("every page the theme draws itself was photographed", () => {
         "login-reset-password.ftl",
         "error.ftl",
         "info.ftl",
-        "login-verify-email.ftl"
+        "login-verify-email.ftl",
+        "login-config-totp.ftl",
+        "webauthn-authenticate.ftl",
+        "webauthn-register.ftl",
+        "webauthn-error.ftl",
+        "select-authenticator.ftl",
+        "delete-credential.ftl",
+        "login-page-expired.ftl",
+        "login-update-profile.ftl",
+        "idp-review-user-profile.ftl",
+        "login-idp-link-confirm.ftl",
+        "login-idp-link-email.ftl"
     ];
+    const photographed = photographedPages();
     const missing = expected.filter(id => !photographed.has(id));
     console.log(`photographed: ${[...photographed].sort().join(", ")}`);
     expect(missing, "pages never reached by a flow").toEqual([]);

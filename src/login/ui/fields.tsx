@@ -40,10 +40,10 @@ export function PasswordInput(props: InputProps & { i18n: I18n; invalid?: boolea
 }
 
 /** The primary submit: full width, 32px. `loading` stops a second press without dropping the button's own name and value from the post. */
-export function SubmitButton(props: { label: string; id?: string; name?: string; value?: string; loading?: boolean }) {
-    const { label, id, name, value, loading } = props;
+export function SubmitButton(props: { label: string; id?: string; name?: string; value?: string; loading?: boolean; disabled?: boolean }) {
+    const { label, id, name, value, loading, disabled } = props;
     return (
-        <Button type="primary" htmlType="submit" block id={id} name={name} value={value} loading={loading}>
+        <Button type="primary" htmlType="submit" block id={id} name={name} value={value} loading={loading} disabled={disabled}>
             {label}
         </Button>
     );
@@ -53,4 +53,41 @@ export function SubmitButton(props: { label: string; id?: string; name?: string;
 export function useSubmitting() {
     const [submitting, setSubmitting] = useState(false);
     return { submitting, onSubmit: () => setSubmitting(true) };
+}
+
+/** The secondary button of a form: full width, 32px, under the primary one. `name` and `value` post with the form (Keycloak's "cancel-aia"). */
+export function SecondaryButton(props: {
+    label: string;
+    id?: string;
+    name?: string;
+    value?: string;
+    htmlType?: "submit" | "button";
+    onClick?: () => void;
+}) {
+    const { label, id, name, value, htmlType = "submit", onClick } = props;
+    return (
+        <Button htmlType={htmlType} block id={id} name={name} value={value} onClick={onClick} style={{ marginTop: 8 }}>
+            {label}
+        </Button>
+    );
+}
+
+/** The primary button of a destructive step (removing a factor): same size and place as the primary submit, in the error colour. */
+export function DangerButton(props: { label: string; id?: string; name?: string; value?: string }) {
+    const { label, id, name, value } = props;
+    return (
+        <Button type="primary" danger htmlType="submit" block id={id} name={name} value={value}>
+            {label}
+        </Button>
+    );
+}
+
+/** The primary button that is not a submit: it starts a browser step (the security key ceremony) or posts a form by script. */
+export function ActionButton(props: { label: string; id: string; onClick?: () => void }) {
+    const { label, id, onClick } = props;
+    return (
+        <Button type="primary" htmlType="button" block id={id} onClick={onClick}>
+            {label}
+        </Button>
+    );
 }
