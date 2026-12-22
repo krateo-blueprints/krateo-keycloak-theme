@@ -59,12 +59,13 @@ body {
 }
 
 /* The dark-ink logo on the light bar; under dark mode, the portal's own logo, which is drawn for a dark ground. */
-.pf-v5-c-masthead .pf-v5-c-brand {
+/* Keycloak's logo is a plain <img> in PatternFly's brand slot; its own class is a hashed CSS-module name. */
+.pf-v5-c-masthead__brand img {
     height: calc(var(--krateo-header-h) / 2);
     width: auto;
 }
 
-:root.pf-v5-theme-dark .pf-v5-c-masthead .pf-v5-c-brand {
+:root.pf-v5-theme-dark .pf-v5-c-masthead__brand img {
     content: url("../img/logo-on-dark.svg");
 }
 

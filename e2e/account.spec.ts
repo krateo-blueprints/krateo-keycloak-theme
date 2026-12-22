@@ -10,7 +10,8 @@ import { krateoPage } from "./helpers";
  * Keycloak's pages or behaviour, only that the theme ships in the image, is served by it, applied, and follows
  * Keycloak's own dark-mode switch with the token values of each mode.
  */
-test.describe.configure({ mode: "serial" });
+// Not serial: the config already runs one worker in file order, and serial mode would skip the pictures
+// whenever an earlier check fails, which is exactly when they are most needed.
 
 const ACCOUNT = `${KC}/realms/${REALM}/account/`;
 const USER = { username: "accountme", password: "accountme-e2e-Passw0rd" };
@@ -102,8 +103,15 @@ test("the shell takes the token values of each mode, following Keycloak's own sw
             .poll(() => style(page, ".pf-v5-c-masthead", "background-color"), { message: `${scheme}: top bar` })
             .toBe(rgb(tokens.antd[scheme].components.Layout.headerBg));
     }
+    // The logo: Keycloak puts the theme's `logo` in the src, and the stylesheet swaps in the one drawn for a dark
+    // ground under dark mode. The light read is the control: content is "normal" there, so the dark match is the swap.
+    const logo = ".pf-v5-c-masthead__brand img";
     await setScheme(page, "light");
-    expect(await page.locator(".pf-v5-c-masthead .pf-v5-c-brand").first().getAttribute("src")).toMatch(/\/account\/krateo\/img\/logo\.png$/);
+    expect(await page.locator(logo).first().getAttribute("src")).toMatch(/\/account\/krateo\/img\/logo\.png$/);
+    expect(await style(page, logo, "content")).not.toContain("logo-on-dark.svg");
+    await setScheme(page, "dark");
+    await expect.poll(() => style(page, logo, "content"), { message: "dark: logo" }).toContain("/account/krateo/img/logo-on-dark.svg");
+    await setScheme(page, "light");
     expect(await style(page, "body", "font-family")).toMatch(/^Inter\b/);
 });
 
