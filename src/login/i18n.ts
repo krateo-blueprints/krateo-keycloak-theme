@@ -131,6 +131,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoCopy: "Copy",
             krateoCopied: "Copied",
             krateoOtpCancel: "Cancel and close this window",
+            krateoOtpBack: "Back to {0}",
+            krateoOtpBackPlain: "Back",
             krateoPasswordRulesLength: "At least {0} characters",
             krateoPasswordRulesMaxLength: "At most {0} characters",
             krateoPasswordRulesDigits: "Digits: at least {0}",

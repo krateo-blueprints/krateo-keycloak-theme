@@ -120,6 +120,8 @@ test("one-time code: the page renders in the frame, the code is accepted", async
     await expect(card.getByRole("heading", { name: "Additional verification required" })).toBeVisible();
     await expect(card.locator("#otp")).toBeVisible();
     await expect(card.locator('[data-krateo="installation-line"]')).toHaveCount(0);
+    // the client "portal" has no address, so there is no way back to draw
+    await expect(card.locator('[data-krateo="back-to-client"]')).toHaveCount(0);
     await shoot(page, "04-otp");
     await card.locator("#otp").fill(totp(OTP_KEY));
     await card.locator("#kc-login").click();
@@ -180,12 +182,68 @@ test("authenticator set-up: a wrong code says the same", async ({ page }) => {
     await shoot(page, "04d-totp-setup-wrong-code");
 });
 
+// The one-time code page has no cancel of Keycloak's own, so a plain tab gets a link back to the client's address (client.baseUrl).
+test("one-time code in a plain tab: a small link back to the application, under the button", async ({ page }) => {
+    const home = "http://localhost:3000/home";
+    await page.route(home, route => route.fulfill({ status: 200, contentType: "text/html", body: "<title>home</title>" }));
+    await page.goto(authUrl("", "portal-home"));
+    await page.locator("#username").fill("otpuser");
+    await page.locator("#password").fill("otpuser-e2e-Passw0rd");
+    await page.locator("#kc-login").click();
+    const card = krateoPage(page, "login-otp.ftl");
+    await expect(card).toBeVisible();
+    const back = card.locator('[data-krateo="back-to-client"] a');
+    await expect(back).toHaveText("Back to Portal home");
+    await expect(back).toHaveAttribute("href", home);
+    await expect(back).toHaveClass(/krateo-link/);
+    const button = (await card.locator("#kc-login").boundingBox())!;
+    const link = (await back.boundingBox())!;
+    expect(link.y, "the link is under the Verify button").toBeGreaterThan(button.y + button.height);
+    expect(link.height, "and smaller than a button").toBeLessThan(button.height);
+    await shoot(page, "04b-otp-back");
+    await back.click();
+    await expect(page).toHaveURL(home);
+});
+
+// What the account page's "Set up" and "Delete" land on: the built-in client's name is a placeholder, ${client_account-console}.
+test("one-time code from the account page: the link names the account page and goes back to it, nothing changed", async ({ page }) => {
+    const token = await adminToken();
+    const id = await userId(token, "otpuser");
+    const credentials = async (): Promise<number> => {
+        const response = await fetch(`${KC}/admin/realms/${REALM}/users/${id}/credentials`, {
+            headers: { authorization: `Bearer ${await adminToken()}` }
+        });
+        return ((await response.json()) as unknown[]).length;
+    };
+    const before = await credentials();
+    const account = `${KC}/realms/${REALM}/account/`;
+    await page.goto(
+        `${KC}/realms/${REALM}/protocol/openid-connect/auth?client_id=account-console&response_type=code&scope=openid` +
+            `&redirect_uri=${encodeURIComponent(account)}&state=e2e` +
+            `&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256`
+    );
+    await page.locator("#username").fill("otpuser");
+    await page.locator("#password").fill("otpuser-e2e-Passw0rd");
+    await page.locator("#kc-login").click();
+    const card = krateoPage(page, "login-otp.ftl");
+    await expect(card).toBeVisible();
+    const back = card.locator('[data-krateo="back-to-client"] a');
+    await expect(back).toBeVisible();
+    const text = (await back.textContent())!;
+    expect(text, "the translated name, not the placeholder").toMatch(/^Back to \S/);
+    expect(text).not.toContain("${");
+    const requested = page.waitForRequest(request => request.url().startsWith(account));
+    await back.click();
+    await requested;
+    expect(await credentials(), "no credential was added or removed").toBe(before);
+});
+
 test("step-up popup: window.opener survives Keycloak's pages, and the popup can be cancelled", async ({ context }) => {
     const opener = await context.newPage();
     await opener.goto("about:blank");
     const [popup] = await Promise.all([
         opener.waitForEvent("popup"),
-        opener.evaluate((url: string) => void window.open(url, "stepup", "popup,width=520,height=680"), authUrl())
+        opener.evaluate((url: string) => void window.open(url, "stepup", "popup,width=520,height=680"), authUrl("", "portal-home"))
     ]);
     await popup.setViewportSize({ width: 520, height: 680 });
     await expect(krateoPage(popup, "login.ftl")).toBeVisible();
@@ -197,6 +255,8 @@ test("step-up popup: window.opener survives Keycloak's pages, and the popup can 
     expect(await popup.evaluate(() => window.opener !== null), "opener on the one-time code page").toBe(true);
     const cancel = popup.locator('[data-krateo="popup-cancel"]');
     await expect(cancel).toBeVisible();
+    // the client has an address, and still no link back: it would take the popup away from the page that waits for it
+    await expect(popup.locator('[data-krateo="back-to-client"]')).toHaveCount(0);
     await shoot(popup, "05-otp-popup");
     const closed = popup.waitForEvent("close");
     await cancel.getByRole("link").click();

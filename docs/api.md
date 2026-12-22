@@ -26,6 +26,7 @@ The pages are drawn by the theme's React bundle, so these are attributes of the 
 | `data-krateo="card"`, `"band"` | the card, the 64px band | |
 | `data-krateo="installation-line"` | the "to Krateo PlatformOps" line | |
 | `data-krateo="popup-cancel"` | the cancel link of the one-time-code page | drawn only when `window.opener` is set |
+| `data-krateo="back-to-client"` | the link "Back to" the application, on the one-time-code page | drawn only when `window.opener` is not set and the client has a base URL |
 | `data-krateo="password-rules"` | the realm's password policy under the new-password field | |
 
 The emails carry `data-krateo-email="frame"`, `"band"` and `"button"`; the line "Account: <username>" is `"account"` and the username in it `"username"` (escaped, and it breaks anywhere so a very long one stays inside the card).

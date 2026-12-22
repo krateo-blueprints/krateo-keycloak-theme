@@ -2,8 +2,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 import { ADMIN, CALLBACK, KC, MAILPIT, REALM } from "./env";
 
-export const authUrl = (extra = ""): string =>
-    `${KC}/realms/${REALM}/protocol/openid-connect/auth?client_id=portal&response_type=code&scope=openid` +
+export const authUrl = (extra = "", clientId = "portal"): string =>
+    `${KC}/realms/${REALM}/protocol/openid-connect/auth?client_id=${clientId}&response_type=code&scope=openid` +
     `&redirect_uri=${encodeURIComponent(CALLBACK)}&state=e2e${extra}`;
 
 /** The set-password page was accepted: Keycloak sent the browser on to the portal's callback, or drew another page. */
