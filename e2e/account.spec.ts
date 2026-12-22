@@ -1,0 +1,150 @@
+import { execFileSync } from "node:child_process";
+import { mkdirSync, readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+
+import { KC, REALM } from "./env";
+import { krateoPage } from "./helpers";
+
+/**
+ * The account theme: Keycloak's own account console (keycloak.v3) with the portal's look. Nothing here tests
+ * Keycloak's pages or behaviour, only that the theme is in the jar, served by the image, applied, and follows
+ * Keycloak's own dark-mode switch with the token values of each mode.
+ */
+test.describe.configure({ mode: "serial" });
+
+const ACCOUNT = `${KC}/realms/${REALM}/account/`;
+const USER = { username: "accountme", password: "accountme-e2e-Passw0rd" };
+
+// The tokens the image was built from: npm run gen writes the validated, pinned set here before the build.
+type Generated = {
+    semantic: Record<"light" | "dark", Record<string, string>>;
+    antd: Record<"light" | "dark", { components: { Layout: { headerBg: string } } }>;
+};
+const tokens = JSON.parse(readFileSync("src/generated/tokens.json", "utf8")) as Generated;
+
+/** "#RRGGBB" as getComputedStyle reports it. Only hex is expected for these keys; anything else fails loudly. */
+function rgb(hex: string): string {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+    if (!m) throw new Error(`expected a #rrggbb token, got ${hex}`);
+    return `rgb(${parseInt(m[1]!, 16)}, ${parseInt(m[2]!, 16)}, ${parseInt(m[3]!, 16)})`;
+}
+
+async function signInToAccount(page: Page): Promise<void> {
+    await page.goto(ACCOUNT);
+    await expect(krateoPage(page, "login.ftl")).toBeVisible();
+    await page.locator("#username").fill(USER.username);
+    await page.locator("#password").fill(USER.password);
+    await page.locator("#kc-login").click();
+    await expect(page.locator(".pf-v5-c-page__sidebar")).toBeVisible();
+}
+
+async function setScheme(page: Page, scheme: "light" | "dark"): Promise<void> {
+    await page.emulateMedia({ colorScheme: scheme });
+    // Keycloak's own script moves the class; wait for it rather than for time.
+    await expect(page.locator("html")).toHaveClass(scheme === "dark" ? /pf-v5-theme-dark/ : /^(?!.*pf-v5-theme-dark).*$/);
+}
+
+const style = (page: Page, selector: string, property: string): Promise<string> =>
+    page.locator(selector).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
+
+test("the account theme is in the one jar", () => {
+    const entries = execFileSync("unzip", ["-Z1", "dist_keycloak/krateo-keycloak-theme.jar"], { encoding: "utf8" }).split("\n");
+    // Positive control: the login theme is in the same jar, so an empty listing cannot pass the checks below.
+    expect(entries).toContain("theme/krateo/login/theme.properties");
+    for (const file of [
+        "theme/krateo/account/theme.properties",
+        "theme/krateo/account/resources/css/krateo-account.css",
+        "theme/krateo/account/resources/css/tokens.css",
+        "theme/krateo/account/resources/css/fonts.css",
+        "theme/krateo/account/resources/img/logo.png",
+        "theme/krateo/account/resources/img/logo-on-dark.svg",
+        "theme/krateo/account/resources/img/favicon.svg"
+    ]) {
+        expect(entries, file).toContain(file);
+    }
+    const themes = JSON.parse(execFileSync("unzip", ["-p", "dist_keycloak/krateo-keycloak-theme.jar", "META-INF/keycloak-themes.json"], { encoding: "utf8" })) as {
+        themes: { name: string; types: string[] }[];
+    };
+    expect(themes.themes.find(t => t.name === "krateo")?.types).toContain("account");
+});
+
+test("the image serves the account page with the theme's title, favicon and stylesheets", async ({ request }) => {
+    const page = await request.get(ACCOUNT);
+    expect(page.status()).toBe(200);
+    const html = await page.text();
+    expect(html).toContain("<title>Krateo account</title>");
+    const hrefs = [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1]!);
+    for (const file of ["css/fonts.css", "css/tokens.css", "css/krateo-account.css", "img/favicon.svg"]) {
+        const href = hrefs.find(h => h.endsWith(`/account/krateo/${file}`));
+        expect(href, `${file} is linked from the krateo account theme`).toBeDefined();
+        const res = await request.get(new URL(href!, KC).toString());
+        expect(res.status(), `${file} is served`).toBe(200);
+    }
+});
+
+test("the shell takes the token values of each mode, following Keycloak's own switch", async ({ page }) => {
+    await signInToAccount(page);
+    for (const scheme of ["light", "dark"] as const) {
+        await setScheme(page, scheme);
+        expect(await style(page, ".pf-v5-c-page__sidebar", "background-color"), `${scheme}: side menu`).toBe(
+            rgb(tokens.semantic[scheme]["color-nav-background"]!)
+        );
+        expect(await style(page, ".pf-v5-c-masthead", "background-color"), `${scheme}: top bar`).toBe(rgb(tokens.antd[scheme].components.Layout.headerBg));
+    }
+    await setScheme(page, "light");
+    expect(await page.locator(".pf-v5-c-masthead .pf-v5-c-brand").first().getAttribute("src")).toMatch(/\/account\/krateo\/img\/logo\.png$/);
+    expect(await style(page, "body", "font-family")).toMatch(/^Inter\b/);
+});
+
+test("Groups and Resources are not offered", async ({ page }) => {
+    await signInToAccount(page);
+    const nav = page.locator(".pf-v5-c-page__sidebar .pf-v5-c-nav");
+    // Positive control: the menu is there and links by path, so the absence below is about these two entries.
+    await expect(nav.locator('a[href*="applications"]')).toHaveCount(1);
+    await expect(nav.locator('a[href*="groups"]')).toHaveCount(0);
+    await expect(nav.locator('a[href*="resources"]')).toHaveCount(0);
+});
+
+// ---- pictures ---------------------------------------------------------------------------------------------------
+
+const pages = [
+    { name: "personal-info", path: "" },
+    { name: "signing-in", path: "account-security/signing-in" },
+    { name: "device-activity", path: "account-security/device-activity" },
+    { name: "linked-accounts", path: "account-security/linked-accounts" },
+    { name: "applications", path: "applications" }
+] as const;
+const sizes = [
+    { width: 1280, height: 800 },
+    { width: 390, height: 844 }
+] as const;
+
+test("pictures: each account page, light and dark, wide and narrow", async ({ page }, testInfo) => {
+    mkdirSync("screenshots", { recursive: true });
+    await signInToAccount(page);
+    const absent: string[] = [];
+    for (const p of pages) {
+        await page.goto(ACCOUNT + p.path);
+        const title = page.locator(".pf-v5-c-page__main-section h1").first();
+        if (!(await title.isVisible({ timeout: 10_000 }).catch(() => false))) {
+            // A page Keycloak does not offer for this realm (Linked accounts needs an identity provider) is
+            // reported, not failed: what Keycloak shows is not this theme's to decide.
+            absent.push(p.name);
+            continue;
+        }
+        for (const scheme of ["light", "dark"] as const) {
+            await setScheme(page, scheme);
+            for (const size of sizes) {
+                await page.setViewportSize(size);
+                await page.evaluate(() => document.fonts.ready);
+                await page.screenshot({ path: `screenshots/account-${p.name}-${size.width}x${size.height}-${scheme}.png`, fullPage: true });
+            }
+        }
+        await page.setViewportSize(sizes[0]);
+        await setScheme(page, "light");
+    }
+    if (absent.length > 0) testInfo.annotations.push({ type: "not offered by Keycloak", description: absent.join(", ") });
+    for (const always of ["personal-info", "signing-in", "applications"]) {
+        expect(absent, `${always} is always offered, so its absence means the page did not render`).not.toContain(always);
+    }
+});

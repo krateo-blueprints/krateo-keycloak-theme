@@ -11,6 +11,7 @@
 #                  (generated from ui/src/theme/tokens.ts and committed there; the first tag carrying it is 1.8.202)
 #   logo_big.svg   https://raw.githubusercontent.com/krateo-platformops/frontend/V/ui/src/assets/images/logo_big.svg
 #   logo_glyph.svg https://raw.githubusercontent.com/krateo-platformops/frontend/V/ui/src/assets/images/logo_glyph.svg
+#   logo_black.png https://raw.githubusercontent.com/krateo-platformops/frontend/V/ui/src/assets/images/logo_black.png
 #   favicon.svg    https://raw.githubusercontent.com/krateo-platformops/frontend/V/ui/public/favicon.svg
 set -euo pipefail
 
@@ -34,8 +35,10 @@ fetch "$tokens_url" tokens/tokens.json
 fetch "$raw/ui/src/assets/images/logo_big.svg" tokens/logos/logo_big.svg
 fetch "$raw/ui/src/assets/images/logo_glyph.svg" tokens/logos/logo_glyph.svg
 fetch "$raw/ui/public/favicon.svg" tokens/logos/favicon.svg
+# the dark-ink logo, for the account page's light top bar (logo_big.svg is drawn for a dark ground)
+fetch "$raw/ui/src/assets/images/logo_black.png" tokens/logos/logo_black.png
 
-files="tokens.json logos/logo_big.svg logos/logo_glyph.svg logos/favicon.svg"
+files="tokens.json logos/logo_big.svg logos/logo_glyph.svg logos/favicon.svg logos/logo_black.png"
 if command -v sha256sum >/dev/null 2>&1; then sum() { sha256sum "$@"; }; else sum() { shasum -a 256 "$@"; }; fi
 
 if [ "$update" = true ]; then

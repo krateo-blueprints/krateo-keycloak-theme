@@ -7,7 +7,7 @@ import { tokensSchema, type Tokens } from "../../src/tokens/schema";
 export const repoRoot = resolve(import.meta.dirname, "..", "..");
 
 /** The files hack/sync-tokens.sh downloads, relative to tokens/. */
-export const syncedFiles = ["tokens.json", "logos/logo_big.svg", "logos/logo_glyph.svg", "logos/favicon.svg"] as const;
+export const syncedFiles = ["tokens.json", "logos/logo_big.svg", "logos/logo_glyph.svg", "logos/favicon.svg", "logos/logo_black.png"] as const;
 
 export type TokensSource = {
     tokensFile: string;

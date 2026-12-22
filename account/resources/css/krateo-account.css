@@ -1,0 +1,107 @@
+/*
+ * Krateo's look on Keycloak's account console (keycloak.v3, PatternFly 5). Only colour, type, the top bar and the
+ * side menu change; the layout and behaviour stay Keycloak's. Every value is a variable from tokens.css, which
+ * scripts/gen.ts writes from tokens/: light under :root, dark under :root.pf-v5-theme-dark, the class Keycloak
+ * itself sets from prefers-color-scheme. This file is loaded after PatternFly's, so equal specificity is enough.
+ */
+
+/* ---- globals: type, brand colour, surfaces --------------------------------------------------------------------- */
+:root {
+    --pf-v5-global--FontFamily--text: var(--krateo-font-family);
+    --pf-v5-global--FontFamily--heading: var(--krateo-font-family);
+    --pf-v5-global--FontFamily--monospace: var(--krateo-font-mono);
+    --pf-v5-global--primary-color--100: var(--krateo-primary);
+    --pf-v5-global--primary-color--200: var(--krateo-link-hover);
+    --pf-v5-global--link--Color: var(--krateo-link);
+    --pf-v5-global--link--Color--hover: var(--krateo-link-hover);
+    --pf-v5-global--BackgroundColor--100: var(--krateo-panel);
+    --pf-v5-global--BackgroundColor--200: var(--krateo-background);
+    --pf-v5-global--BorderColor--100: var(--krateo-border);
+    --pf-v5-global--Color--100: var(--krateo-text);
+    --pf-v5-global--Color--200: var(--krateo-text-secondary);
+    --pf-v5-global--danger-color--100: var(--krateo-danger);
+    --pf-v5-global--BorderRadius--sm: var(--krateo-radius-md);
+    --pf-v5-c-button--m-primary--Color: var(--krateo-on-primary);
+    --pf-v5-c-button--m-primary--hover--Color: var(--krateo-on-primary);
+}
+
+body {
+    font-family: var(--krateo-font-family);
+    color: var(--krateo-text);
+}
+
+.pf-v5-c-page {
+    --pf-v5-c-page--BackgroundColor: var(--krateo-background);
+}
+
+.pf-v5-c-page__main-section {
+    --pf-v5-c-page__main-section--BackgroundColor: var(--krateo-background);
+    --pf-v5-c-page__main-section--m-light--BackgroundColor: var(--krateo-panel);
+}
+
+/* Page titles in the portal's display face; everything else stays in the text face. */
+.pf-v5-c-page__main-section h1.pf-v5-c-title {
+    font-family: var(--krateo-font-display);
+    font-weight: 700;
+}
+
+/* ---- top bar: the portal's header, not coloured, with a hairline below ------------------------------------------ */
+.pf-v5-c-masthead {
+    --pf-v5-c-masthead--BackgroundColor: var(--krateo-header-bg);
+    --pf-v5-c-menu-toggle--Color: var(--krateo-text);
+    --pf-v5-c-menu-toggle--BackgroundColor: transparent;
+    --pf-v5-c-menu-toggle--m-plain--Color: var(--krateo-text);
+    --pf-v5-c-button--m-plain--Color: var(--krateo-text);
+    min-height: var(--krateo-header-h);
+    background-color: var(--krateo-header-bg);
+    border-bottom: 1px solid var(--krateo-line);
+    color: var(--krateo-text);
+}
+
+/* The dark-ink logo on the light bar; under dark mode, the portal's own logo, which is drawn for a dark ground. */
+.pf-v5-c-masthead .pf-v5-c-brand {
+    height: calc(var(--krateo-header-h) / 2);
+    width: auto;
+}
+
+:root.pf-v5-theme-dark .pf-v5-c-masthead .pf-v5-c-brand {
+    content: url("../img/logo-on-dark.svg");
+}
+
+/* ---- side menu: dark in both modes, as in the portal ------------------------------------------------------------ */
+.pf-v5-c-page__sidebar {
+    --pf-v5-c-page__sidebar--BackgroundColor: var(--krateo-nav-bg);
+    background-color: var(--krateo-nav-bg);
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav {
+    --pf-v5-c-nav--BackgroundColor: var(--krateo-nav-bg);
+    --pf-v5-c-nav__link--before--BorderColor: transparent;
+    --pf-v5-c-nav__link--after--BorderColor: transparent;
+    --pf-v5-c-nav__link--m-current--after--BorderColor: transparent;
+    background-color: var(--krateo-nav-bg);
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link {
+    min-height: var(--krateo-nav-item-h);
+    border-radius: var(--krateo-nav-item-radius);
+    border-inline-start: 3px solid transparent;
+    font-size: var(--krateo-nav-font-size);
+    color: var(--krateo-nav-item);
+    background-color: transparent;
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:hover,
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link:focus-visible {
+    color: var(--krateo-nav-item-current);
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__link.pf-m-current {
+    color: var(--krateo-nav-item-current);
+    background-color: var(--krateo-nav-item-current-bg);
+    border-inline-start-color: var(--krateo-nav-accent);
+}
+
+.pf-v5-c-page__sidebar .pf-v5-c-nav__toggle-icon {
+    color: var(--krateo-nav-item);
+}

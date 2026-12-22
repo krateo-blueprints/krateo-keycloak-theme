@@ -32,11 +32,13 @@ export const paletteKeys = [
     "info",
     "menubgstart",
     "menubgend",
-    "onmenubg"
+    "onmenubg",
+    "menuitem",
+    "menuitembg"
 ] as const;
 
 /** The portal's KRATEO_SEMANTIC_LIGHT / _DARK keys this theme reads. */
-export const semanticKeys = ["color-text-link", "color-text-link-hover"] as const;
+export const semanticKeys = ["color-text-link", "color-text-link-hover", "color-nav-background"] as const;
 
 export const textKeys = ["h3", "body", "body-sm", "caption", "label-sm"] as const;
 
@@ -66,7 +68,9 @@ export const antdModeSchema = z.object({
     components: z
         .object({
             Button: z.object({ controlHeight: z.number(), fontWeight: z.number() }).loose(),
-            Input: z.object({ controlHeight: z.number(), borderRadius: z.number() }).loose()
+            Input: z.object({ controlHeight: z.number(), borderRadius: z.number() }).loose(),
+            Layout: z.object({ headerBg: cssValue }).loose(),
+            Menu: z.object({ itemHeight: z.number(), itemBorderRadius: z.number(), fontSize: z.number() }).loose()
         })
         .loose()
 });

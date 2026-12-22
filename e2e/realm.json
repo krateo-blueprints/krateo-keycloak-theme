@@ -161,6 +161,22 @@
             "emailVerified": true,
             "firstName": "Sel",
             "lastName": "Example"
+        },
+        {
+            "username": "accountme",
+            "enabled": true,
+            "email": "accountme@example.com",
+            "emailVerified": true,
+            "firstName": "Ada",
+            "lastName": "Example",
+            "realmRoles": ["default-roles-e2e"],
+            "credentials": [
+                {
+                    "type": "password",
+                    "value": "accountme-e2e-Passw0rd"
+                }
+            ]
         }
-    ]
+    ],
+    "accountTheme": "krateo"
 }

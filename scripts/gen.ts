@@ -5,6 +5,7 @@
  *   src/generated/tokens.css    CSS custom properties, light in :root and dark under prefers-color-scheme
  *   src/generated/*.svg         the logos
  *   src/email/                  the native email theme: email/ with its {{token}} holes filled, light only
+ *   src/account/                the native account theme: account/ plus its generated tokens.css, fonts and logos
  *
  * Default: the pinned, checksum-verified files in tokens/. `--tokens FILE --logos DIR` builds from
  * other files and marks the output unpinned (the e2e uses the test fixture this way; a release never).
@@ -17,6 +18,7 @@ import { Resvg } from "@resvg/resvg-js";
 import { loadFrom, loadPinned, repoRoot, type TokensSource } from "./lib/tokens-source";
 import { renderCss } from "./lib/css";
 import { fillHoles } from "./lib/holes";
+import { writeAccountTheme } from "./lib/account";
 
 const { values } = parseArgs({ options: { tokens: { type: "string" }, logos: { type: "string" } } });
 
@@ -70,4 +72,7 @@ mkdirSync(dirname(logoPng), { recursive: true });
 writeFileSync(logoPng, png);
 
 if (!existsSync(join(emailOut, "theme.properties"))) throw new Error("email/theme.properties is missing");
+
+// ---- account theme --------------------------------------------------------------------------------
+writeAccountTheme({ repoRoot, tokens, logosDir: source.logosDir });
 console.log(`generated from ${source.tokensFile} (${source.pinned ? "pinned" : "UNPINNED"})`);
