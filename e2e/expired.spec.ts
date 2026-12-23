@@ -38,7 +38,7 @@ test("an old step: Continue returns to the step the sign-in is at", async ({ pag
 });
 
 // A sign-in page left open while its session ended or went on in another tab: its cookies are gone when the form is sent.
-test("a sign-in page left open: no apology and no word against the password, but a way to start again", async ({ page, context }) => {
+test("a sign-in page left open: no apology and no word against the password, but what to do", async ({ page, context }) => {
     await page.goto(authUrl());
     const login = krateoPage(page, "login.ftl");
     await expect(login).toBeVisible();
@@ -52,7 +52,7 @@ test("a sign-in page left open: no apology and no word against the password, but
     await expect(card).toContainText("Nothing is wrong with your password.");
     await expect(card).not.toContainText("We are sorry");
     await shoot(page, "35-sign-in-page-left-open");
-    await expect(card.getByRole("link", { name: "Start again" })).toHaveAttribute("href", "http://localhost:3000/home");
+    await expect(card).toContainText("Start again from the application.");
 });
 
 // The control: another error keeps its title.

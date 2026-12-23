@@ -1,4 +1,3 @@
-import { Button } from "antd";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
 import type { PageProps } from "keycloakify/login/pages/PageProps";
 
@@ -7,7 +6,7 @@ import type { KcContext } from "../KcContext";
 
 /**
  * error.ftl. One of its messages is no error of anybody's: a sign-in page that was left open is used after the sign-in went on in another tab.
- * That one is shown as an expired page with a way to start again, not under "We are sorry".
+ * That one is shown as an expired page, not under "We are sorry". It has no link: with the cookies gone Keycloak does not know the application any more.
  */
 export default function Error(props: PageProps<Extract<KcContext, { pageId: "error.ftl" }>, I18n>) {
     const { kcContext, i18n, doUseDefaultCss, Template, classes } = props;
@@ -26,12 +25,7 @@ export default function Error(props: PageProps<Extract<KcContext, { pageId: "err
         >
             <div id="kc-error-message">
                 <p className="krateo-text" dangerouslySetInnerHTML={{ __html: kcSanitize(message.summary) }} />
-                {stale && !!client?.baseUrl && (
-                    <Button type="primary" block id="backToApplication" href={client.baseUrl}>
-                        {msgStr("krateoExpiredRestart")}
-                    </Button>
-                )}
-                {!stale && !skipLink && !!client?.baseUrl && (
+                {!skipLink && !!client?.baseUrl && (
                     <p className="krateo-small">
                         <a className="krateo-link" id="backToApplication" href={client.baseUrl}>
                             {msg("backToApplication")}
