@@ -9,6 +9,11 @@ timestamp: 2026-12-22T00:00:00Z
 
 # Log
 
+## Unreleased: a sign-in page left open
+
+Somebody opens the sign-in page, asks for a new password, sets it from the mail in another tab, and then uses the first tab: Keycloak answered "We are sorry... Cookie not found", which reads
+like a refused password. It is now an expired page: what happened, that the password is fine, and to start again from the application (no link: Keycloak no longer knows which one it was). Other errors keep their page.
+
 ## 2026-12-22 — 0.2.1: the set-up mail fits invited people and names the authenticator app
 
 Image `26.8.3-0.2.1`.

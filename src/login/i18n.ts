@@ -25,6 +25,10 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoExpiredBody: "Your sign-in took too long or you went back.",
             krateoExpiredRestart: "Start again",
             krateoExpiredContinue: "Continue sign-in",
+            // A sign-in page left open while the sign-in went on elsewhere (a new password set from the mail in another tab, for example), or cookies
+            // switched off: Keycloak cannot tell the two apart. The page shows it under krateoExpiredTitle (Error.tsx).
+            cookieNotFoundMessage:
+                "You may have signed in or chosen a new password in another tab. Nothing is wrong with your password. Start again from the application. If this keeps happening, allow cookies for this site.",
             // People who arrive from their own sign-in system, and the profile form (keys are Keycloak's where the text is only reworded).
             loginProfileTitle: "Update your details",
             loginIdpReviewProfileTitle: "Check your details",

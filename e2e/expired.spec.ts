@@ -36,3 +36,30 @@ test("an old step: Continue returns to the step the sign-in is at", async ({ pag
     await card.getByRole("link", { name: "Continue sign-in" }).click();
     await expect(krateoPage(page, "login-otp.ftl")).toBeVisible();
 });
+
+// A sign-in page left open while its session ended or went on in another tab: its cookies are gone when the form is sent.
+test("a sign-in page left open: no apology and no word against the password, but what to do", async ({ page, context }) => {
+    await page.goto(authUrl());
+    const login = krateoPage(page, "login.ftl");
+    await expect(login).toBeVisible();
+    await context.clearCookies();
+    await login.locator("#username").fill("otpuser");
+    await login.locator("#password").fill("otpuser-e2e-Passw0rd");
+    await login.locator("#kc-login").click();
+    const card = krateoPage(page, "error.ftl");
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("This page has expired");
+    await expect(card).toContainText("Nothing is wrong with your password.");
+    await expect(card).not.toContainText("We are sorry");
+    await shoot(page, "35-sign-in-page-left-open");
+    await expect(card).toContainText("Start again from the application.");
+});
+
+// The control: another error keeps its title.
+test("another error is still shown as one", async ({ page }) => {
+    await page.goto(authUrl("", "no-such-client"));
+    const card = krateoPage(page, "error.ftl");
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("We are sorry");
+    await expect(card).not.toContainText("This page has expired");
+});
