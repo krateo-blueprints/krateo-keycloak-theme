@@ -9,6 +9,10 @@ timestamp: 2026-12-23T00:00:00Z
 
 # Log
 
+## Unreleased — Italian, next to English
+
+The sign-in pages and the mails have Italian texts for every key of the theme, in the portal's words ("Accedi", "a Krateo PlatformOps"). The theme draws a language only when the realm lists it (Keycloak's own rule, set in the realm: `internationalizationEnabled`, `supportedLocales`, `defaultLocale`); an installation that sets nothing stays English whatever the browser asks for. `email/theme.properties` lists `locales=en,it`. The "plain words" page for the actions a link asks for (`info.ftl`) works for Italian too. English: `backToLogin` reads "« Back to sign in" (Keycloak's is "« Back to Login"), and the page title of the bare HTML is "Sign in". The three one-time-code refusals stay word for word identical in Italian too. Italian uses the typographic apostrophe only (a message format eats an ASCII one in a hand-written file); `test/i18n-languages.test.ts` refuses the ASCII one, a key missing in either language, and a changed placeholder. e2e: `e2e/languages.spec.ts`.
+
 ## 2026-12-23 — 0.2.2: a way out of the one-time code page, and a sign-in page left open
 
 Image `26.8.3-0.2.2`, the same Keycloak 26.8.3.
