@@ -202,11 +202,13 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoOtpLabel: "Codice monouso",
             krateoOtpVerify: "Verifica",
             // The same three texts, word for word, as in English (test/totp-message.test.ts): a locked account must not be told apart.
-            invalidTotpMessage: "Il codice non ha funzionato. Ogni codice vale una sola volta: attendi il successivo. Può servire fino a 30 secondi.",
+            // After the first sentence the wording is the portal's own (app.auth.second-factor.refused-code-once).
+            invalidTotpMessage:
+                "Il codice non ha funzionato. Ogni codice funziona una sola volta, quindi attendi il successivo: può volerci fino a 30 secondi.",
             accountTemporarilyDisabledMessageTotp:
-                "Il codice non ha funzionato. Ogni codice vale una sola volta: attendi il successivo. Può servire fino a 30 secondi.",
+                "Il codice non ha funzionato. Ogni codice funziona una sola volta, quindi attendi il successivo: può volerci fino a 30 secondi.",
             accountPermanentlyDisabledMessageTotp:
-                "Il codice non ha funzionato. Ogni codice vale una sola volta: attendi il successivo. Può servire fino a 30 secondi.",
+                "Il codice non ha funzionato. Ogni codice funziona una sola volta, quindi attendi il successivo: può volerci fino a 30 secondi.",
             configureTotpMessage: "Il tuo account richiede un secondo passaggio all’accesso. Configura ora un’app di autenticazione.",
             missingTotpMessage: "Inserisci il codice della tua app di autenticazione.",
             missingTotpDeviceNameMessage: "Dai un nome all’app di autenticazione.",

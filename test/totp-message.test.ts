@@ -21,7 +21,7 @@ function texts(all: Translations, language: string): Map<string, string> {
 
 const WORDS: Record<string, RegExp[]> = {
     en: [/Each code works only once/, /up to 30 seconds/],
-    it: [/Ogni codice vale una sola volta/, /fino a 30 secondi/]
+    it: [/Ogni codice funziona una sola volta/, /fino a 30 secondi/]
 };
 
 test("the theme has the languages these checks know the words of", () => {

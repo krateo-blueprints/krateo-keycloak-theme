@@ -77,6 +77,13 @@ test("email: no message holds a lone apostrophe, and Italian holds none of the A
     assert.deepEqual(ascii, [], "use the typographic apostrophe (’) in Italian");
 });
 
+test("email: the Italian file is valid UTF-8 and its apostrophes arrive as U+2019", () => {
+    const bytes = readFileSync(`${emailDir}/messages_it.properties`);
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    assert.ok(!text.includes("\uFFFD"));
+    assert.ok(text.includes("l\u2019"), "control: the typographic apostrophe is in the file");
+});
+
 test("email: theme.properties lists exactly the languages that have a messages file", () => {
     const line = /^locales=(.*)$/m.exec(readFileSync("email/theme.properties", "utf8"));
     assert.ok(line, "email/theme.properties has a locales line");
