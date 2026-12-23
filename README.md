@@ -30,6 +30,12 @@ One setting per installation, the name shown after "to Krateo PlatformOps": the 
 realm chart sets. Shown only when it is set and differs from the realm's name. See
 [docs/configuration.md](docs/configuration.md).
 
+## Languages
+
+English and Italian. The theme shows a language only when the realm lists it: set `internationalizationEnabled: true` and `supportedLocales` (for example `en`, `it`), and `defaultLocale` for people whose browser asks for none of them. With nothing set the pages and mails stay English, whatever the browser asks for. A language the realm lists that this theme has no texts for shows Keycloak's own wording for Keycloak's keys and English for the theme's. To add a language: the same keys under `withCustomTranslations` in `src/login/i18n.ts`, a `messages_<language>.properties` and the `locales` line in `email/`; `npm test` refuses a missing or extra key and an apostrophe a message format would eat (use the typographic ’ in Italian and any language with many apostrophes).
+
+A mail asked for by an administrator for someone who never signed in (an invitation) is in the account's own `locale` when it has one, otherwise in the realm's `defaultLocale`; the language of the administrator's browser is not used.
+
 ## Examples
 
 - [examples/keycloak-operator](examples/keycloak-operator/README.md): a Keycloak custom resource running the image.

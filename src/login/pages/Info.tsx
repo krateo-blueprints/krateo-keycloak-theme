@@ -2,7 +2,7 @@ import { Button } from "antd";
 import { kcSanitize } from "keycloakify/lib/kcSanitize";
 import type { PageProps } from "keycloakify/login/pages/PageProps";
 
-import type { I18n } from "../i18n";
+import { customLanguages, type I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
 import { actionsSentence } from "../ui/actionsCopy";
 
@@ -12,9 +12,9 @@ export default function Info(props: PageProps<Extract<KcContext, { pageId: "info
     const { advancedMsgStr, msg } = i18n;
     const { messageHeader, message, requiredActions, skipLink, pageRedirectUri, actionUri, client } = kcContext;
 
-    // Keycloak's stock wording for "perform these actions" repeats its title in its body and has no colon; in English the
-    // page says what is next in plain words. Other languages keep Keycloak's own translations.
-    const friendly = requiredActions !== undefined && requiredActions.length > 0 && i18n.currentLanguage.languageTag === "en";
+    // Keycloak's stock wording for "perform these actions" repeats its title in its body and has no colon; in the languages this theme
+    // has texts for (English, Italian) the page says what is next in plain words. Other languages keep Keycloak's own translations.
+    const friendly = requiredActions !== undefined && requiredActions.length > 0 && customLanguages.includes(i18n.currentLanguage.languageTag);
 
     const body = (() => {
         if (friendly) {
