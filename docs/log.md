@@ -4,12 +4,17 @@ title: krateo-keycloak-theme — log
 description: Curated history of krateo-keycloak-theme.
 resource: oci://ghcr.io/krateo-blueprints/krateo-keycloak
 tags: [log, history]
-timestamp: 2026-12-22T00:00:00Z
+timestamp: 2026-12-23T00:00:00Z
 ---
 
 # Log
 
-## Unreleased: a sign-in page left open
+## 2026-12-23 — 0.2.2: a way out of the one-time code page, and a sign-in page left open
+
+Image `26.8.3-0.2.2`, the same Keycloak 26.8.3.
+
+The one-time code page ends with "Back to" the application (when the client has a base URL), or, in the step-up popup, with "Cancel and close this window", now inside the card. The hint about a lost
+app mentions another way only when there is one.
 
 Somebody opens the sign-in page, asks for a new password, sets it from the mail in another tab, and then uses the first tab: Keycloak answered "We are sorry... Cookie not found", which reads
 like a refused password. It is now an expired page: what happened, that the password is fine, and to start again from the application (no link: Keycloak no longer knows which one it was). Other errors keep their page.
