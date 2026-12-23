@@ -124,7 +124,7 @@ test.describe("an Italian browser", () => {
         await expect(card.locator('[data-krateo="alert"]')).toContainText(/non validi/i);
         expect(await lang(page)).toBe("it");
 
-        await card.getByRole("link", { name: "Hai dimenticato la password?" }).click();
+        await card.getByRole("link", { name: "Password dimenticata?" }).click();
         const reset = krateoPage(page, "login-reset-password.ftl");
         await expect(reset).toBeVisible();
         await expect(reset.getByRole("link", { name: "« Torna all’accesso" })).toBeVisible();

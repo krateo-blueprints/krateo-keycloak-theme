@@ -161,7 +161,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             // The same keys as `en`, one for one (the same test): a key missing here would show a different text, or none.
             doLogIn: "Accedi",
             doLogout: "Esci",
-            doForgotPassword: "Hai dimenticato la password?",
+            doForgotPassword: "Password dimenticata?",
             passwordNew: "Nuova password",
             proceedWithAction: "Continua",
             backToLogin: "&laquo; Torna all’accesso",
@@ -191,7 +191,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoLinkEmailTitle: "Controlla la tua email",
             krateoLinkEmailBody:
                 "Abbiamo inviato un’email per confermare che {1} su {0} ti appartiene, così potrà essere aggiunto al tuo account {2}.",
-            krateoLinkEmailHelp: "Apri il link nell’email. Se non è arrivata, o l’hai già confermato in un altro browser, usa il pulsante qui sotto.",
+            krateoLinkEmailHelp: "Apri il link nell’email. Se non è arrivata, o hai già confermato in un altro browser, usa il pulsante qui sotto.",
             krateoLinkEmailContinue: "Continua",
             reauthenticate: "Conferma di essere tu per continuare.",
             krateoSigningInAs: "Accesso come {0}.",
