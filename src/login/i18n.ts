@@ -13,6 +13,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             doForgotPassword: "Forgot password?",
             passwordNew: "New password",
             proceedWithAction: "Continue",
+            // Keycloak's own text is "Back to Login": the portal says "sign in". The entity is how Keycloak writes the quote mark.
+            backToLogin: "&laquo; Back to sign in",
             krateoActionsTitle: "Finish setting up your account",
             krateoActionsAnd: "and",
             krateoActionVerifyEmail: "verify your email",
@@ -151,10 +153,165 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoLogoutTitle: "Log out",
             krateoLogoutQuestion: "Do you want to log out?",
             krateoLogoutBack: "Back to Krateo"
+        },
+        it: {
+            // Italian, in the portal's words ("Accedi", "a Krateo PlatformOps") and its form: "tu", or the impersonal imperative.
+            // The apostrophe is always the typographic one (’, U+2019), never the ASCII one: Keycloak reads these texts as message formats,
+            // where a lone ' swallows what follows it (test/i18n-languages.test.ts refuses the ASCII one).
+            // The same keys as `en`, one for one (the same test): a key missing here would show a different text, or none.
+            doLogIn: "Accedi",
+            doLogout: "Esci",
+            doForgotPassword: "Password dimenticata?",
+            passwordNew: "Nuova password",
+            proceedWithAction: "Continua",
+            backToLogin: "&laquo; Torna all’accesso",
+            krateoActionsTitle: "Completa la configurazione del tuo account",
+            krateoActionsAnd: "e",
+            krateoActionVerifyEmail: "verifica la tua email",
+            krateoActionUpdatePassword: "scegli una password",
+            krateoActionConfigureTotp: "configura la tua app di autenticazione",
+            krateoActionUpdateProfile: "completa il tuo profilo",
+            krateoInfoContinue: "Continua con l’accesso",
+            krateoToProduct: "a Krateo PlatformOps",
+            krateoExpiredTitle: "Questa pagina è scaduta",
+            krateoExpiredBody: "L’accesso ha richiesto troppo tempo oppure hai usato il tasto Indietro.",
+            krateoExpiredRestart: "Ricomincia",
+            krateoExpiredContinue: "Continua l’accesso",
+            cookieNotFoundMessage:
+                "Forse hai già effettuato l’accesso o scelto una nuova password in un’altra scheda. La tua password non ha alcun problema. Ricomincia dall’applicazione. Se succede ancora, consenti i cookie per questo sito.",
+            loginProfileTitle: "Aggiorna i tuoi dati",
+            loginIdpReviewProfileTitle: "Controlla i tuoi dati",
+            updateProfileMessage: "Controlla i tuoi dati per continuare.",
+            confirmLinkIdpTitle: "Hai già un account",
+            confirmLinkIdpContinue: "Aggiungi {0} al mio account",
+            confirmLinkIdpReviewProfile: "Rivedi i miei dati",
+            linkIdpMessage: "Conferma il tuo indirizzo email per aggiungere {0} al tuo account.",
+            krateoProfileContinue: "Continua",
+            krateoLinkBody: "Esiste già un account con questi dati. Puoi aggiungere {0} a quell’account, oppure rivedere prima i tuoi dati.",
+            krateoLinkEmailTitle: "Controlla la tua email",
+            krateoLinkEmailBody:
+                "Abbiamo inviato un’email per confermare che {1} su {0} ti appartiene, così potrà essere aggiunto al tuo account {2}.",
+            krateoLinkEmailHelp: "Apri il link nell’email. Se non è arrivata, o hai già confermato in un altro browser, usa il pulsante qui sotto.",
+            krateoLinkEmailContinue: "Continua",
+            reauthenticate: "Conferma di essere tu per continuare.",
+            krateoSigningInAs: "Accesso come {0}.",
+            krateoNotYou: "Non sei tu?",
+            krateoOtpStep: "Passaggio 2 di 2",
+            krateoOtpTitle: "Verifica aggiuntiva richiesta",
+            krateoOtpBody: "Inserisci il codice a 6 cifre della tua app di autenticazione per continuare.",
+            krateoOtpLabel: "Codice monouso",
+            krateoOtpVerify: "Verifica",
+            // The same three texts, word for word, as in English (test/totp-message.test.ts): a locked account must not be told apart.
+            // After the first sentence the wording is the portal's own (app.auth.second-factor.refused-code-once).
+            invalidTotpMessage:
+                "Il codice non ha funzionato. Ogni codice funziona una sola volta, quindi attendi il successivo: può volerci fino a 30 secondi.",
+            accountTemporarilyDisabledMessageTotp:
+                "Il codice non ha funzionato. Ogni codice funziona una sola volta, quindi attendi il successivo: può volerci fino a 30 secondi.",
+            accountPermanentlyDisabledMessageTotp:
+                "Il codice non ha funzionato. Ogni codice funziona una sola volta, quindi attendi il successivo: può volerci fino a 30 secondi.",
+            configureTotpMessage: "Il tuo account richiede un secondo passaggio all’accesso. Configura ora un’app di autenticazione.",
+            missingTotpMessage: "Inserisci il codice della tua app di autenticazione.",
+            missingTotpDeviceNameMessage: "Dai un nome all’app di autenticazione.",
+            "error-reset-otp-missing-id": "Scegli un’app di autenticazione.",
+            "requiredAction.CONFIGURE_TOTP": "Configura un’app di autenticazione",
+            "otp-display-name": "App di autenticazione",
+            "otp-help-text": "Inserisci il codice della tua app di autenticazione.",
+            "otp-reset-description": "Quale app di autenticazione vuoi rimuovere?",
+            "webauthn-display-name": "Chiave di sicurezza o passkey",
+            "webauthn-help-text": "Accedi con una chiave collegata a questo dispositivo, oppure salvata nel telefono o nel browser.",
+            "webauthn-passwordless-display-name": "Chiave di sicurezza o passkey",
+            "webauthn-passwordless-help-text": "Accedi con una chiave collegata a questo dispositivo, oppure salvata nel telefono o nel browser.",
+            "webauthn-login-title": "Usa la tua chiave di sicurezza",
+            "webauthn-registration-title": "Registra una chiave di sicurezza",
+            "webauthn-available-authenticators": "Le tue chiavi di sicurezza",
+            "webauthn-createdAt-label": "Aggiunta",
+            "webauthn-doAuthenticate": "Usa la chiave di sicurezza",
+            doRegisterSecurityKey: "Registra la chiave di sicurezza",
+            "webauthn-unsupported-browser-text":
+                "Questo browser non può usare le chiavi di sicurezza. Prova con un altro browser, oppure chiedi a un amministratore.",
+            "webauthn-registration-init-label": "Chiave di sicurezza",
+            "webauthn-registration-init-label-prompt": "Dai un nome a questa chiave di sicurezza, per distinguere le tue chiavi",
+            "webauthn-error-title": "Problema con la chiave di sicurezza",
+            "webauthn-error-registration": "Non è stato possibile registrare la chiave di sicurezza. Riprova, oppure chiedi a un amministratore.",
+            "webauthn-error-api-get":
+                "L’accesso con la chiave di sicurezza non è riuscito. Riprova, usa un altro metodo se disponibile, oppure chiedi a un amministratore.",
+            "webauthn-error-different-user":
+                "Questa chiave di sicurezza appartiene a un altro account. Usa la chiave di questo account, oppure ricomincia l’accesso.",
+            "webauthn-error-auth-verification":
+                "Non è stato possibile verificare la chiave di sicurezza. Riprova, usa un altro metodo se disponibile, oppure chiedi a un amministratore.",
+            "webauthn-error-register-verification":
+                "Non è stato possibile verificare la nuova chiave di sicurezza. Riprova, oppure chiedi a un amministratore.",
+            "webauthn-error-user-not-found":
+                "Nessun account corrisponde a questa chiave di sicurezza. Usa un altro metodo se disponibile, oppure chiedi a un amministratore.",
+            "webauthn-error-api-not-allowed":
+                "Non ha funzionato: la richiesta è stata annullata o è scaduta, oppure non è stata trovata nessuna chiave di sicurezza corrispondente. Controlla che la chiave sia collegata, poi riprova. Se non hai una chiave a portata di mano, usa un altro metodo se disponibile, oppure chiedi a un amministratore.",
+            "webauthn-error-api-invalid-state":
+                "Questa chiave di sicurezza è già registrata. Usa un’altra chiave, oppure chiedi a un amministratore.",
+            "webauthn-error-api-security":
+                "Il browser ha rifiutato la richiesta per motivi di sicurezza. Controlla di essere sul sito giusto, poi riprova, oppure chiedi a un amministratore.",
+            "webauthn-error-duplicated-device": "Esiste già una chiave di sicurezza con questo nome. Scegli un altro nome.",
+            "webauthn-error-user-not-present": "Tocca la chiave di sicurezza quando richiesto, poi riprova.",
+            "webauthn-error-user-not-verified": "La chiave di sicurezza richiede il tuo PIN o la tua impronta. Riprova e conferma sulla chiave.",
+            "webauthn-error-bad-origin": "Non è stato possibile verificare la chiave di sicurezza. Riprova, oppure chiedi a un amministratore.",
+            "webauthn-error-bad-rpid": "Non è stato possibile verificare la chiave di sicurezza. Riprova, oppure chiedi a un amministratore.",
+            "webauthn-error-bad-challenge": "La richiesta alla chiave di sicurezza è scaduta. Riprova.",
+            "webauthn-error-bad-signature": "Non è stato possibile verificare la chiave di sicurezza. Riprova, oppure chiedi a un amministratore.",
+            "passkey-login-title": "Usa la tua chiave di sicurezza",
+            "passkey-available-authenticators": "Le tue chiavi di sicurezza",
+            "passkey-unsupported-browser-text":
+                "Questo browser non può usare chiavi di sicurezza o passkey. Prova con un altro browser, oppure chiedi a un amministratore.",
+            "passkey-doAuthenticate": "Usa la chiave di sicurezza",
+            "passkey-createdAt-label": "Aggiunta",
+            "passkey-autofill-select": "Seleziona una chiave di sicurezza o una passkey",
+            doTryAnotherWay: "Prova un altro metodo",
+            loginChooseAuthenticator: "Scegli come verificare",
+            deleteCredentialTitle: "Rimuovi {0}",
+            deleteCredentialMessage: "Vuoi rimuovere {0}? Non potrai più usare questo metodo per accedere.",
+            doConfirmDelete: "Rimuovi",
+            krateoOtpLost: "Hai perso la tua app di autenticazione? Usa un altro metodo, oppure chiedi a un amministratore di reimpostarla.",
+            krateoOtpLostNoOther: "Hai perso la tua app di autenticazione? Chiedi a un amministratore di reimpostarla.",
+            krateoKeyHintAuthenticate:
+                "Collega la chiave di sicurezza e toccala quando richiesto. Non hai una chiave a portata di mano? Usa un altro metodo se disponibile, oppure chiedi a un amministratore.",
+            krateoKeyHintRegister:
+                "Collega la chiave di sicurezza, premi Registra, poi tocca la chiave quando richiesto. Se ora non puoi farlo, chiedi a un amministratore.",
+            krateoTotpTitle: "Configura la tua app di autenticazione",
+            krateoTotpStep1: "Installa un’app di autenticazione sul telefono, come {0}.",
+            krateoTotpStep2: "Inquadra questo codice QR con l’app.",
+            krateoTotpStep3: "Inserisci il codice a 6 cifre mostrato dall’app.",
+            krateoTotpCannotScan: "Non riesci a inquadrarlo? Inserisci questa chiave",
+            krateoTotpKeyIntro: "Nell’app, scegli di aggiungere un account con una chiave di configurazione e digita questa chiave.",
+            krateoTotpCode: "Codice a 6 cifre",
+            krateoTotpNameOptional: "Nome per questo dispositivo (facoltativo)",
+            krateoTotpName: "Nome per questo dispositivo",
+            krateoTotpFinish: "Termina la configurazione",
+            krateoCopy: "Copia",
+            krateoCopied: "Copiato",
+            krateoOtpCancel: "Annulla e chiudi questa finestra",
+            krateoOtpBack: "Torna a {0}",
+            krateoOtpBackPlain: "Indietro",
+            krateoPasswordRulesLength: "Almeno {0} caratteri",
+            krateoPasswordRulesMaxLength: "Al massimo {0} caratteri",
+            krateoPasswordRulesDigits: "Cifre: almeno {0}",
+            krateoPasswordRulesLowerCase: "Lettere minuscole: almeno {0}",
+            krateoPasswordRulesUpperCase: "Lettere maiuscole: almeno {0}",
+            krateoPasswordRulesSpecialChars: "Caratteri speciali: almeno {0}",
+            krateoPasswordRulesNotUsername: "Non deve coincidere con il nome utente",
+            krateoPasswordRulesNotEmail: "Non deve coincidere con il tuo indirizzo email",
+            krateoSetPasswordTitle: "Imposta la tua password",
+            krateoSetPasswordSubmit: "Imposta la password e continua",
+            krateoLogoutTitle: "Esci",
+            krateoLogoutQuestion: "Vuoi uscire?",
+            krateoLogoutBack: "Torna a Krateo"
         }
     })
     .build();
 
 type I18n = typeof ofTypeI18n;
+
+/**
+ * The languages this theme has its own texts for (the keys of withCustomTranslations above; test/i18n-languages.test.ts keeps the two in step).
+ * Any other language the realm lists shows Keycloak's own texts for Keycloak's keys and the English ones for this theme's.
+ */
+export const customLanguages: readonly string[] = ["en", "it"];
 
 export { useI18n, type I18n };
