@@ -188,6 +188,7 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             confirmLinkIdpContinue: "Aggiungi {0} al mio account",
             confirmLinkIdpReviewProfile: "Rivedi i miei dati",
             linkIdpMessage: "Conferma il tuo indirizzo email per aggiungere {0} al tuo account.",
+            federatedIdentityExistsMessage: "Non è stato possibile completare l’accesso. Chiedi aiuto al tuo amministratore.",
             krateoProfileContinue: "Continua",
             krateoLinkBody: "Esiste già un account con questi dati. Puoi aggiungere {0} a quell’account, oppure rivedere prima i tuoi dati.",
             krateoLinkEmailTitle: "Controlla la tua email",
