@@ -330,6 +330,32 @@ body {
     padding: 8px;
 }
 
+/*
+ * The set-up page is the tallest page of a first sign-in. Its spacing is tighter than the other pages' so that its button ends at 780 pixels or
+ * less in a window 520 wide (e2e/totp-fit.spec.ts keeps that number). The QR picture keeps its size (160 pixels, with its own white border) and the
+ * box stays white; the text, the fields and the button keep theirs.
+ */
+[data-krateo-page="login-config-totp.ftl"] .krateo-body {
+    padding-top: 16px;
+}
+
+[data-krateo-page="login-config-totp.ftl"] .krateo-steps {
+    margin-bottom: 12px;
+}
+
+[data-krateo-page="login-config-totp.ftl"] .krateo-steps > li {
+    margin-bottom: 6px;
+}
+
+[data-krateo-page="login-config-totp.ftl"] .krateo-qr {
+    margin: 4px 0;
+    padding: 6px;
+}
+
+[data-krateo-page="login-config-totp.ftl"] .krateo-form .krateo-field {
+    margin-bottom: 16px;
+}
+
 .krateo-details > summary {
     color: var(--link-color);
     cursor: pointer;

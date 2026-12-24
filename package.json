@@ -1,6 +1,6 @@
 {
     "name": "krateo-keycloak-theme",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "private": true,
     "description": "Keycloak login and email theme `krateo`, styled as the Krateo portal's sign-in",
     "license": "Apache-2.0",
@@ -31,6 +31,7 @@
         "eslint": "^9.39.5",
         "eslint-plugin-react-hooks": "^7.1.1",
         "globals": "^17.15.0",
+        "jsqr": "1.4.0",
         "prettier": "^3.10.2",
         "typescript": "^6.0.3",
         "typescript-eslint": "^8.75.0",
