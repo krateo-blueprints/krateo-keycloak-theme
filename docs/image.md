@@ -9,7 +9,7 @@ timestamp: 2026-12-12T00:00:00Z
 
 # The image
 
-`ghcr.io/krateo-blueprints/krateo-keycloak:<keycloak version>-<theme version>`, for example `26.8.3-0.2.2`.
+`ghcr.io/krateo-blueprints/krateo-keycloak:<keycloak version>-<theme version>`, for example `26.8.3-0.3.0`.
 The `Dockerfile` starts from `quay.io/keycloak/keycloak:26.8.3` pinned by digest, copies the theme jar into
 `/opt/keycloak/providers/`, and runs `kc.sh build` with the options in `image/build-options`.
 

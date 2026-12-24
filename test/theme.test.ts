@@ -7,6 +7,7 @@ import { toThemeConfig } from "../src/login/ui/ThemeProvider";
 import { actionsSentence } from "../src/login/ui/actionsCopy";
 import { policyRules } from "../src/login/pages/LoginUpdatePassword";
 import { parseTokens } from "../scripts/lib/tokens-source";
+import { customTranslations } from "./lib/i18n-source";
 
 const tokens = parseTokens("test/fixtures/tokens.json");
 
@@ -63,5 +64,16 @@ test("required actions read as plain English, joined with 'and'; other aliases k
     assert.equal(
         actionsSentence(["TERMS_AND_CONDITIONS", "UPDATE_PASSWORD"], messages),
         "[requiredAction.TERMS_AND_CONDITIONS] and choose a password."
+    );
+});
+
+test("required actions read as plain Italian from the theme's own texts, joined with 'e'", () => {
+    const it = customTranslations().it!;
+    const messages = { msgStr: (key: string) => it[key] ?? key, advancedMsgStr: (key: string) => `[${key}]` } as never;
+    assert.equal(actionsSentence(["VERIFY_EMAIL"], messages), "Verifica la tua email.");
+    assert.equal(actionsSentence(["VERIFY_EMAIL", "UPDATE_PASSWORD"], messages), "Verifica la tua email e scegli una password.");
+    assert.equal(
+        actionsSentence(["VERIFY_EMAIL", "UPDATE_PROFILE", "CONFIGURE_TOTP"], messages),
+        "Verifica la tua email, completa il tuo profilo e configura la tua app di autenticazione."
     );
 });
