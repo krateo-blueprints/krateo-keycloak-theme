@@ -9,6 +9,12 @@ timestamp: 2026-12-24T00:00:00Z
 
 # Log
 
+## 2026-12-24 — 0.3.1: the authenticator app set-up fits a small window
+
+Image `26.8.3-0.3.1`, the same Keycloak 26.8.3.
+
+The page that sets up an authenticator app is the tallest page of a first sign-in. Its spacing is tighter now, on that page only, so in a window 520 wide its button ends at 778 pixels or less (it was 846), in English and Italian: in the first set-up, with a second app, from the account, and after a wrong code. The QR code keeps its size, 160 pixels. With the key in words unfolded the page is longer, as before.
+
 ## 2026-12-24 — 0.3.0: Italian, next to English
 
 Image `26.8.3-0.3.0`, the same Keycloak 26.8.3.

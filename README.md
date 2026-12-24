@@ -18,7 +18,7 @@ Point the Keycloak custom resource at the image and set the realm's themes:
 
 ```console
 $ helm upgrade --install keycloak oci://ghcr.io/krateo-blueprints/charts/krateo-keycloak-blueprint \
-    --set keycloak.image=ghcr.io/krateo-blueprints/krateo-keycloak:26.8.3-0.3.0
+    --set keycloak.image=ghcr.io/krateo-blueprints/krateo-keycloak:26.8.3-0.3.1
 ```
 
 Then set the realm's `loginTheme` and `emailTheme` to `krateo`. A Keycloak that serves under a path prefix
