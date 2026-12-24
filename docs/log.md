@@ -4,12 +4,14 @@ title: krateo-keycloak-theme — log
 description: Curated history of krateo-keycloak-theme.
 resource: oci://ghcr.io/krateo-blueprints/krateo-keycloak
 tags: [log, history]
-timestamp: 2026-12-23T00:00:00Z
+timestamp: 2026-12-24T00:00:00Z
 ---
 
 # Log
 
-## Unreleased — Italian, next to English
+## 2026-12-24 — 0.3.0: Italian, next to English
+
+Image `26.8.3-0.3.0`, the same Keycloak 26.8.3.
 
 The sign-in pages and the mails have Italian texts for every key of the theme, in the portal's words ("Accedi", "a Krateo PlatformOps"). The theme draws a language only when the realm lists it (Keycloak's own rule, set in the realm: `internationalizationEnabled`, `supportedLocales`, `defaultLocale`); an installation that sets nothing stays English whatever the browser asks for. `email/theme.properties` lists `locales=en,it`. The "plain words" page for the actions a link asks for (`info.ftl`) works for Italian too. English: `backToLogin` reads "« Back to sign in" (Keycloak's is "« Back to Login"), and the page title of the bare HTML is "Sign in". The three one-time-code refusals stay word for word identical in Italian too. Italian uses the typographic apostrophe only (a message format eats an ASCII one in a hand-written file); `test/i18n-languages.test.ts` refuses the ASCII one, a key missing in either language, and a changed placeholder. e2e: `e2e/languages.spec.ts`.
 
