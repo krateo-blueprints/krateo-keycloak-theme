@@ -39,6 +39,8 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             confirmLinkIdpContinue: "Add {0} to my account",
             confirmLinkIdpReviewProfile: "Review my details",
             linkIdpMessage: "Confirm your email address to add {0} to your account.",
+            // The error page of a first sign-in through a sign-in system that cannot be completed: one sentence, and what to do next.
+            federatedIdentityExistsMessage: "This sign-in could not be completed. Please ask your administrator for help.",
             krateoProfileContinue: "Continue",
             krateoLinkBody: "An account with these details already exists. You can add {0} to it, or review your details first.",
             krateoLinkEmailTitle: "Check your email",
