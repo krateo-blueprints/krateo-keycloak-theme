@@ -1,7 +1,5 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
-
-import { createHash } from "node:crypto";
 
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import jsQR from "jsqr";
@@ -10,10 +8,11 @@ import { CALLBACK, KC, REALM } from "./env";
 import { adminToken, authUrl, krateoPage, userId } from "./helpers";
 import { totp } from "./totp";
 
-// Does the page that sets up an authenticator app fit the small window the portal opens for sign-in? The window is 520 wide; its content is
-// about 850 high on a 1080 screen, 790 or more once the window grows, and about 590 in the smallest. For each case and size this measures the
-// height of the page, the lower edge of the code field, the name field and the buttons, whether each is in view without scrolling, and whether
-// the page scrolls sideways, and takes a picture. The table goes to the log and to screenshots/totp-fit/table.txt.
+// Does the page that sets up an authenticator app stay short enough for a small sign-in window? For each case, window size (520 wide; 850, 790 and
+// 590 high) and language this measures the height of the page, the lower edge of the code field, the name field and the buttons, whether each is in
+// view without scrolling, and whether the page scrolls sideways, and takes a picture. The rules: the button ends at 780 pixels or less (so it is
+// whole inside a window 790 high), the QR picture is 160x160, and the QR code holds the key the page shows. The 590 rows are numbers only. The
+// table goes to the log and to screenshots/totp-fit/table.txt.
 test.describe.configure({ mode: "serial" });
 
 const SIZES = [
