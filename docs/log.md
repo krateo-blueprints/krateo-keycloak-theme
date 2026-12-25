@@ -9,6 +9,12 @@ timestamp: 2026-12-24T00:00:00Z
 
 # Log
 
+## 2026-12-25 — 0.3.2: "Try another way" only when there is another way
+
+Image `26.8.3-0.3.2`, the same Keycloak 26.8.3.
+
+The link "Try another way" is shown only when there is another way to choose. The selection page lists only the ways there are to choose. `test/try-another-way.test.ts` keeps this.
+
 ## 2026-12-24 — 0.3.1: the authenticator app set-up fits a small window
 
 Image `26.8.3-0.3.1`, the same Keycloak 26.8.3.

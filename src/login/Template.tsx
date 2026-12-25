@@ -7,6 +7,7 @@ import { useInitialize } from "keycloakify/login/Template.useInitialize";
 import faviconUrl from "../generated/favicon.svg";
 import type { I18n } from "./i18n";
 import type { KcContext } from "./KcContext";
+import { showTryAnotherWayLink } from "./tryAnotherWay";
 import { BrandBand, InstallationLine } from "./ui/Brand";
 import { installationNameOf } from "./ui/installation";
 import { BackToClient } from "./ui/BackToClient";
@@ -114,7 +115,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     )}
                     <div id="kc-content-wrapper">
                         {children}
-                        {auth !== undefined && auth.showTryAnotherWayLink && (
+                        {showTryAnotherWayLink(auth) && (
                             <form id="kc-select-try-another-way-form" action={url.loginAction} method="post">
                                 <input type="hidden" name="tryAnotherWay" value="on" />
                                 <p className="krateo-small">

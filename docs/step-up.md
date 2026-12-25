@@ -33,7 +33,7 @@ A mono "Step 2 of 2" eyebrow, "Additional verification required", "Enter the 6-d
 authenticator app to continue.", the "One-time code" field and "Verify". The same page serves an ordinary
 two-factor sign-in (password, then code), where "Step 2 of 2" is true as well. Below the button the hint says "Lost
 your authenticator app? Use another way, or ask an administrator to reset it." when Keycloak offers
-"Try another way" (`auth.showTryAnotherWayLink`), and "Lost your authenticator app? Ask an administrator to reset it."
+"Try another way" (shown only when there is another way to choose; `auth.showTryAnotherWayLink`), and "Lost your authenticator app? Ask an administrator to reset it."
 when it does not.
 
 ## The way out of the page

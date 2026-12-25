@@ -4,6 +4,7 @@ import type { PageProps } from "keycloakify/login/pages/PageProps";
 
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
+import { showTryAnotherWayLink } from "../tryAnotherWay";
 import { Field, SubmitButton, TextInput } from "../ui/fields";
 
 /**
@@ -53,7 +54,7 @@ export default function LoginOtp(props: PageProps<Extract<KcContext, { pageId: "
                     />
                 </Field>
                 <SubmitButton id="kc-login" name="login" label={msgStr("krateoOtpVerify")} loading={submitting} />
-                <p className="krateo-small krateo-small--start">{msg(auth?.showTryAnotherWayLink ? "krateoOtpLost" : "krateoOtpLostNoOther")}</p>
+                <p className="krateo-small krateo-small--start">{msg(showTryAnotherWayLink(auth) ? "krateoOtpLost" : "krateoOtpLostNoOther")}</p>
             </form>
         </Template>
     );

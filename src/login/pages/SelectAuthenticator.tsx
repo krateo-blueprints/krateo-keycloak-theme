@@ -2,6 +2,7 @@ import type { PageProps } from "keycloakify/login/pages/PageProps";
 
 import type { I18n } from "../i18n";
 import type { KcContext } from "../KcContext";
+import { selectableWays } from "../tryAnotherWay";
 
 /** select-authenticator.ftl: choose how to verify. One full-width option per method, name over its help text. */
 export default function SelectAuthenticator(props: PageProps<Extract<KcContext, { pageId: "select-authenticator.ftl" }>, I18n>) {
@@ -20,7 +21,7 @@ export default function SelectAuthenticator(props: PageProps<Extract<KcContext, 
         >
             <form id="kc-select-credential-form" className="krateo-form" action={url.loginAction} method="post">
                 <ul className="krateo-options">
-                    {auth.authenticationSelections.map(selection => (
+                    {selectableWays(auth.authenticationSelections).map(selection => (
                         <li key={selection.authExecId}>
                             <button className="krateo-option" type="submit" name="authenticationExecution" value={selection.authExecId}>
                                 <span className="krateo-option-name">{advancedMsg(selection.displayName)}</span>
