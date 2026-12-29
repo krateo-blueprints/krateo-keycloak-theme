@@ -9,6 +9,14 @@ timestamp: 2026-12-24T00:00:00Z
 
 # Log
 
+## 2026-12-25 — 0.3.3: Italian texts for every key the pages use
+
+Image `26.8.3-0.3.3`, the same Keycloak 26.8.3.
+
+Four texts that showed in English on the Italian pages are now Italian: "Sign out from other devices", the instruction under "Forgot password?" for a person who signs in with a username, and the "Show password" and "Hide password" labels. So are the names of two required actions (recovery codes, a passkey) and of how a security key connects ("Internal", "Unknown"). `test/i18n-used-keys.test.ts` reads the pages' source for the keys they use and fails when one has no text of its own in English or Italian; the keys the server fills in at run time (required actions, the ways to choose, the transport names) are checked as families.
+
+The page that sets up an authenticator app asks for the name of the device first and for the code last: a code is only valid for a short time, so nothing is left to fill in after it.
+
 ## 2026-12-25 — 0.3.2: "Try another way" only when there is another way
 
 Image `26.8.3-0.3.2`, the same Keycloak 26.8.3.

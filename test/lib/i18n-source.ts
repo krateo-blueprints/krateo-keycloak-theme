@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 export type Translations = Record<string, Record<string, string>>;
 
@@ -52,4 +52,54 @@ export function placeholders(text: string): string {
 /** The keys `other` lacks and the keys it adds, against `base`. */
 export function keyDiff(base: string[], other: string[]): { missing: string[]; extra: string[] } {
     return { missing: base.filter(k => !other.includes(k)), extra: other.filter(k => !base.includes(k)) };
+}
+
+/** A messages object of Keycloakify's default set (messages_defaultSet/<language>.js): `const messages = {...};` followed by the export. */
+export function keycloakifyDefaults(language: string, root = "node_modules/keycloakify/login/i18n/messages_defaultSet"): Record<string, string> {
+    const source = readFileSync(`${root}/${language}.js`, "utf8");
+    const start = source.indexOf("const messages = {");
+    const end = source.indexOf("\n};", start);
+    if (start < 0 || end < 0) throw new Error(`${root}/${language}.js is not in the form const messages = {...};`);
+    return new Function(`return (${source.slice(start + "const messages = ".length, end + 2)});`)() as Record<string, string>;
+}
+
+/** Every .ts and .tsx file under a directory, with its source. */
+export function sourceFiles(dir: string): { file: string; source: string }[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+        const path = `${dir}/${entry.name}`;
+        if (entry.isDirectory()) return sourceFiles(path);
+        return /\.tsx?$/.test(entry.name) ? [{ file: path, source: readFileSync(path, "utf8") }] : [];
+    });
+}
+
+/**
+ * The message keys the pages use, found in their source: the first argument of msg, msgStr, advancedMsg and advancedMsgStr when it is a string
+ * literal, and every other string literal that is the name of a key somewhere in `known` (a key held in a constant, a prop or a table).
+ */
+export function usedKeys(files: { source: string }[], known: Set<string>): Set<string> {
+    const used = new Set<string>();
+    for (const { source } of files) {
+        for (const m of source.matchAll(/\b(?:msg|msgStr|advancedMsg|advancedMsgStr)\(\s*["']([^"'\\]+)["']/g)) used.add(m[1]!);
+        for (const m of source.matchAll(/["']([^"'\\\s]+)["']/g)) if (known.has(m[1]!)) used.add(m[1]!);
+    }
+    return used;
+}
+
+/**
+ * What is wrong with the texts of `keys` in one language: no text of its own (the page would show the English one or the bare key), an empty
+ * one, or the same words as English where the language has other words (`sameAsEnglish` lists the keys where equal is right).
+ */
+export function textProblems(
+    keys: Iterable<string>,
+    texts: Record<string, string>,
+    english: Record<string, string>,
+    sameAsEnglish: Set<string>
+): string[] {
+    const problems: string[] = [];
+    for (const key of keys) {
+        const text = texts[key];
+        if (text === undefined || text.trim() === "") problems.push(`${key}: no text`);
+        else if (text === english[key] && !sameAsEnglish.has(key)) problems.push(`${key}: the same words as English`);
+    }
+    return problems.sort();
 }

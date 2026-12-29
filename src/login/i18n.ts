@@ -154,7 +154,18 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoSetPasswordSubmit: "Set password and continue",
             krateoLogoutTitle: "Log out",
             krateoLogoutQuestion: "Do you want to log out?",
-            krateoLogoutBack: "Back to Krateo"
+            krateoLogoutBack: "Back to Krateo",
+            logoutOtherSessions: "Sign out from other devices",
+            emailInstructionUsername: "Enter your username and we will send you instructions on how to create a new password.",
+            showPassword: "Show password",
+            hidePassword: "Hide password",
+            usb: "USB",
+            nfc: "NFC",
+            bluetooth: "Bluetooth",
+            internal: "Internal",
+            unknown: "Unknown",
+            "requiredAction.CONFIGURE_RECOVERY_AUTHN_CODES": "Generate Recovery Codes",
+            "requiredAction.webauthn-register-passwordless": "Register a passkey"
         },
         it: {
             // Italian, in the portal's words ("Accedi", "a Krateo PlatformOps") and its form: "tu", or the impersonal imperative.
@@ -304,7 +315,18 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             krateoSetPasswordSubmit: "Imposta la password e continua",
             krateoLogoutTitle: "Esci",
             krateoLogoutQuestion: "Vuoi uscire?",
-            krateoLogoutBack: "Torna a Krateo"
+            krateoLogoutBack: "Torna a Krateo",
+            logoutOtherSessions: "Esci dagli altri dispositivi",
+            emailInstructionUsername: "Inserisci il tuo nome utente e ti invieremo le istruzioni per creare una nuova password.",
+            showPassword: "Mostra password",
+            hidePassword: "Nascondi password",
+            usb: "USB",
+            nfc: "NFC",
+            bluetooth: "Bluetooth",
+            internal: "Interno",
+            unknown: "Sconosciuto",
+            "requiredAction.CONFIGURE_RECOVERY_AUTHN_CODES": "Genera i codici di recupero",
+            "requiredAction.webauthn-register-passwordless": "Registra una passkey"
         }
     })
     .build();
