@@ -11,7 +11,7 @@ type Context = Extract<KcContext, { pageId: "login-config-totp.ftl" }>;
 /**
  * login-config-totp.ftl: set up an authenticator app. Three short steps, the QR code, the same key to type when
  * the code cannot be scanned (Keycloak's own page reloads into a second "manual" mode for that; here it is one page,
- * the key is in the page's data either way), then the code and a name for the device.
+ * the key is in the page's data either way), then a name for the device and, last, the code.
  */
 export default function LoginConfigTotp(props: PageProps<Context, I18n>) {
     const { kcContext, i18n, doUseDefaultCss, Template, classes } = props;
@@ -61,6 +61,14 @@ export default function LoginConfigTotp(props: PageProps<Context, I18n>) {
                 <li>{msg("krateoTotpStep3")}</li>
             </ol>
             <form className="krateo-form" id="kc-totp-settings-form" action={url.loginAction} method="post" onSubmit={() => setSubmitting(true)}>
+                <Field
+                    id="userLabel"
+                    label={nameRequired ? msg("krateoTotpName") : msg("krateoTotpNameOptional")}
+                    error={nameFailed ? messagesPerField.get("userLabel") : undefined}
+                >
+                    <TextInput id="userLabel" name="userLabel" autoComplete="off" invalid={nameFailed} />
+                </Field>
+                {/* The code comes last: it is only valid for a short time, so nothing is left to fill in after it. */}
                 <Field id="totp" label={msg("krateoTotpCode")} error={codeFailed ? messagesPerField.get("totp") : undefined}>
                     <TextInput
                         id="totp"
@@ -71,13 +79,6 @@ export default function LoginConfigTotp(props: PageProps<Context, I18n>) {
                         placeholder="000000"
                         invalid={codeFailed}
                     />
-                </Field>
-                <Field
-                    id="userLabel"
-                    label={nameRequired ? msg("krateoTotpName") : msg("krateoTotpNameOptional")}
-                    error={nameFailed ? messagesPerField.get("userLabel") : undefined}
-                >
-                    <TextInput id="userLabel" name="userLabel" autoComplete="off" invalid={nameFailed} />
                 </Field>
                 <input type="hidden" id="totpSecret" name="totpSecret" value={totp.totpSecret} />
                 {mode && <input type="hidden" id="mode" value={mode} />}

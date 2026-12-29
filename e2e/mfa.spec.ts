@@ -114,8 +114,11 @@ test("authenticator app set-up: the code from the app finishes it", async ({ pag
     await expect(card).toBeVisible();
     await card.getByText(/can.t scan/i).click();
     const secret = secretFromKey(await card.locator("#kc-totp-secret-key").innerText());
-    await card.locator("#totp").fill(totp(secret));
+    // The code is the last thing to type: it is only valid for a short time.
+    const fields = await card.locator("#kc-totp-settings-form input[type=text]").evaluateAll(inputs => inputs.map(i => i.id));
+    expect(fields).toEqual(["userLabel", "totp"]);
     await card.locator("#userLabel").fill("e2e phone");
+    await card.locator("#totp").fill(totp(secret));
     await card.getByRole("button", { name: "Finish set-up" }).click();
     await page.waitForURL(url => url.toString().startsWith(CALLBACK));
 });
