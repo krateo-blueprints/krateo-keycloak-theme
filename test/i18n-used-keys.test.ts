@@ -11,8 +11,9 @@ const custom = customTranslations();
 const defaults = Object.fromEntries(languages.map(l => [l, keycloakifyDefaults(l)]));
 const texts = Object.fromEntries(languages.map(l => [l, { ...defaults[l], ...custom[l] }]));
 
-// The same words in both languages on purpose: the field names, which are the same word in Italian, and the names of how a key connects.
-const sameAsEnglish = new Set(["email", "password", "username", "usb", "nfc", "bluetooth"]);
+// The same words in both languages on purpose: the field names (and the ways to sign in named after them), which are the same word in Italian, and the
+// names of how a key connects.
+const sameAsEnglish = new Set(["email", "password", "username", "password-display-name", "auth-username-form-display-name", "usb", "nfc", "bluetooth"]);
 
 const known = new Set(languages.flatMap(l => Object.keys(texts[l]!)));
 const files = sourceFiles("src/login");

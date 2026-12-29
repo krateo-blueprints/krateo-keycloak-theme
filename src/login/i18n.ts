@@ -165,7 +165,15 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             internal: "Internal",
             unknown: "Unknown",
             "requiredAction.CONFIGURE_RECOVERY_AUTHN_CODES": "Generate Recovery Codes",
-            "requiredAction.webauthn-register-passwordless": "Register a passkey"
+            "requiredAction.webauthn-register-passwordless": "Register a passkey",
+            "auth-recovery-authn-code-form-display-name": "Recovery code",
+            "auth-recovery-authn-code-form-help-text": "Enter one of the recovery codes you saved.",
+            "auth-x509-client-username-form-display-name": "X.509 certificate",
+            "auth-x509-client-username-form-help-text": "Sign in with a certificate on this device.",
+            "idp-email-verification-display-name": "Email verification",
+            "idp-email-verification-help-text": "Link your account by confirming your email address.",
+            "idp-username-password-form-display-name": "Username and password",
+            "idp-username-password-form-help-text": "Link your account by signing in."
         },
         it: {
             // Italian, in the portal's words ("Accedi", "a Krateo PlatformOps") and its form: "tu", or the impersonal imperative.
@@ -326,7 +334,15 @@ const { useI18n, ofTypeI18n } = i18nBuilder
             internal: "Interno",
             unknown: "Sconosciuto",
             "requiredAction.CONFIGURE_RECOVERY_AUTHN_CODES": "Genera i codici di recupero",
-            "requiredAction.webauthn-register-passwordless": "Registra una passkey"
+            "requiredAction.webauthn-register-passwordless": "Registra una passkey",
+            "auth-recovery-authn-code-form-display-name": "Codice di recupero",
+            "auth-recovery-authn-code-form-help-text": "Inserisci uno dei codici di recupero che hai salvato.",
+            "auth-x509-client-username-form-display-name": "Certificato X.509",
+            "auth-x509-client-username-form-help-text": "Accedi con un certificato presente su questo dispositivo.",
+            "idp-email-verification-display-name": "Verifica dell’email",
+            "idp-email-verification-help-text": "Collega il tuo account confermando il tuo indirizzo email.",
+            "idp-username-password-form-display-name": "Username e password",
+            "idp-username-password-form-help-text": "Collega il tuo account effettuando l’accesso."
         }
     })
     .build();
