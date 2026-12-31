@@ -2,7 +2,7 @@
 docs/index.md: the map of the bundle
 docs/overview.md: what the theme draws and how it stays the portal's sign-in
 docs/usage.md: run the image, set the realm's themes, develop a page
-docs/configuration.md: the installation name and the baked build-time options
+docs/configuration.md: the installation name, the link to the privacy notice and the baked build-time options
 docs/api.md: pages, data-attribute markers, message keys, email templates
 docs/examples.md: index of examples
 docs/release.md: how a release ships

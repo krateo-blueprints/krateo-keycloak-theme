@@ -9,6 +9,12 @@ timestamp: 2026-12-24T00:00:00Z
 
 # Log
 
+## 2026-12-31 — 0.4.0: an optional link to the privacy notice
+
+An installation can show a link to its privacy notice on the sign-in pages: the realm attribute `krateoPrivacyNotice`, one https address per language with a default language ([configuration.md](configuration.md#a-link-to-the-privacy-notice)). The link stands under the card of every page of the login theme, in English and Italian, and opens in a new tab. Without the attribute the pages are as before. `test/privacy-notice.test.ts` and `e2e/privacy-notice.spec.ts` keep this.
+
+Image `26.8.3-0.4.0`, the same Keycloak 26.8.3.
+
 ## 2026-12-25 — 0.3.3: Italian texts for every key the pages use
 
 Image `26.8.3-0.3.3`, the same Keycloak 26.8.3.

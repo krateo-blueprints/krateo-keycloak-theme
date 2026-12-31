@@ -13,7 +13,7 @@ The `krateo` theme for Keycloak 26.8.3 and the image that carries it.
 
 - [overview.md](overview.md): what the theme draws and why it is built this way
 - [usage.md](usage.md): running the image, setting the realm's themes, developing a page
-- [configuration.md](configuration.md): the installation name, the build-time options
+- [configuration.md](configuration.md): the installation name, the link to the privacy notice, the build-time options
 - [api.md](api.md): the pages, the markers the tests rely on, the message keys
 - [examples.md](examples.md): runnable examples
 - [release.md](release.md): how a release ships

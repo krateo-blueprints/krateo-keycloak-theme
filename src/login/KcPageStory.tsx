@@ -4,7 +4,8 @@ import { kcEnvDefaults } from "../kc.gen";
 
 const kcContextExtension: KcContextExtension = {
     themeName: "krateo",
-    properties: { ...kcEnvDefaults }
+    properties: { ...kcEnvDefaults },
+    realm: {}
 };
 const kcContextExtensionPerPage: KcContextExtensionPerPage = {
     "login-update-password.ftl": { passwordPolicies: { length: 12, digits: 1, notUsername: true } }
