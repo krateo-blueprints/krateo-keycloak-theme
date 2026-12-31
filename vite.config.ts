@@ -15,6 +15,8 @@ export default defineConfig({
             artifactId: "krateo-keycloak-theme",
             // No account theme: the portal does not use Keycloak's account console.
             accountThemeImplementation: "none",
+            // One realm attribute for the pages: the address of the installation's privacy notice.
+            kcContextExclusionsFtl: "keycloakify/privacy-notice.ftl",
             // Keycloak 26.8 is in "all-other-versions"; the one jar has a fixed name so the Dockerfile
             // can COPY it without a glob.
             keycloakVersionTargets: {

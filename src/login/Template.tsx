@@ -12,6 +12,7 @@ import { BrandBand, InstallationLine } from "./ui/Brand";
 import { installationNameOf } from "./ui/installation";
 import { BackToClient } from "./ui/BackToClient";
 import { PopupCancel } from "./ui/PopupCancel";
+import { PrivacyNoticeLink } from "./ui/PrivacyNoticeLink";
 
 const signInPages: ReadonlySet<string> = new Set(["login.ftl", "register.ftl", "login-reset-password.ftl"]);
 
@@ -149,6 +150,7 @@ export default function Template(props: TemplateProps<KcContext, I18n>) {
                     </div>
                 </div>
             </div>
+            <PrivacyNoticeLink i18n={i18n} realm={realm} />
             {enabledLanguages.length > 1 && (
                 <nav className="krateo-locales" id="kc-locale" aria-label={msgStr("languages")}>
                     {enabledLanguages.map(({ languageTag, label, href }) => (

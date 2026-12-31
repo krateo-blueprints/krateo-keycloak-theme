@@ -18,7 +18,7 @@ Point the Keycloak custom resource at the image and set the realm's themes:
 
 ```console
 $ helm upgrade --install keycloak oci://ghcr.io/krateo-blueprints/charts/krateo-keycloak-blueprint \
-    --set keycloak.image=ghcr.io/krateo-blueprints/krateo-keycloak:26.8.3-0.3.3
+    --set keycloak.image=ghcr.io/krateo-blueprints/krateo-keycloak:26.8.3-0.4.0
 ```
 
 Then set the realm's `loginTheme` and `emailTheme` to `krateo`. A Keycloak that serves under a path prefix
@@ -26,9 +26,12 @@ Then set the realm's `loginTheme` and `emailTheme` to `krateo`. A Keycloak that 
 
 ## Configure
 
-One setting per installation, the name shown after "to Krateo PlatformOps": the realm's display name, which the
+The name shown after "to Krateo PlatformOps": the realm's display name, which the
 realm chart sets. Shown only when it is set and differs from the realm's name. See
 [docs/configuration.md](docs/configuration.md).
+
+Optional, off by default: a link to the installation's privacy notice on every sign-in page, one address per language
+([docs/configuration.md](docs/configuration.md#a-link-to-the-privacy-notice)).
 
 ## Languages
 

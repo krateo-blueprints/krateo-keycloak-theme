@@ -255,6 +255,26 @@ body {
     padding: 0;
 }
 
+/* The link to the installation's privacy notice, under the card. */
+.krateo-privacy {
+    margin: 16px;
+    text-align: center;
+}
+
+.krateo-privacy + .krateo-locales {
+    margin-top: 0;
+}
+
+/* Read by a screen reader, not drawn. */
+.krateo-visually-hidden {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
 .krateo-locales {
     display: flex;
     flex-wrap: wrap;
